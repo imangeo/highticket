@@ -1,9 +1,33 @@
+// ==========================================
+// IMPORTS DES IMAGES TÉMOIGNAGES (src/assets)
+// ==========================================
+import t8 from "../assets/t8.jpeg";
+import t9 from "../assets/t9.jpeg";
+import t10 from "../assets/t10.jpeg";
+import t11 from "../assets/t11.jpeg";
+import t12 from "../assets/t12.jpeg";
+
+// ==========================================
+// IMPORTS DES OFFRES ÉTUDIANTS (src/assets)
+// ==========================================
+import m1 from "../assets/m1.jpeg";
+import m2 from "../assets/m2.jpeg";
+import m3 from "../assets/m3.jpeg";
+import m4 from "../assets/m4.jpeg";
+import m5 from "../assets/m5.jpeg";
+import m6 from "../assets/m6.jpeg";
+import m7 from "../assets/m7.jpeg";
+import m8 from "../assets/m8.jpeg";
+import m9 from "../assets/m9.jpeg";
+import m10 from "../assets/m10.jpeg";
+import m11 from "../assets/m11.jpeg";
+
 export const CONTENT = {
   // ========== 1. VIDÉOS PRINCIPALES ==========
   videos: {
     hero: {
       type: "file",
-      src: "", // <-- Insère ici le lien Cloudinary de la vidéo "hero" quand tu l'auras
+      src: "", // Lien Cloudinary de ta vidéo VSL compressée
       title: "Vidéo de présentation",
     },
     dailyOffer: {
@@ -13,80 +37,135 @@ export const CONTENT = {
     },
     strategy: {
       type: "file",
-      src: "", // <-- Insère ici le lien Cloudinary de la vidéo "hero-call" quand tu l'auras
+      src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1796854400/Captions_B64B96_fx3klg.mp4",
       title: "Explication Stratégie",
     },
   },
 
-  // ========== 2. TEXTES DES SECTIONS ==========
-  dailyOfferSection: {
-    badge: "L'écosystème",
-    title: "Je t'envoie des offres chaque jour",
-    subtitle:
-      "Tu n’auras pas besoin de chercher les opportunités seul. Ton seul travail sera de postuler aux offres qui t’intéressent.",
-  },
-
-  // ========== 3. PREUVES SOCIALES ==========
-  proofs: [
-    // --- LES VIDÉOS DE TÉMOIGNAGES (Ordre : v1 -> v5 -> v2 -> v3 -> v4) ---
+  // ========== 2. TÉMOIGNAGES (1 à 12) ==========
+  testimonials: [
     {
       id: "v1",
       type: "video-file",
       src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1791054729/v1_oiugms.mp4",
-      title: "Témoignage 1"
+      title: "Témoignage 1",
     },
-    
     {
       id: "v2",
       type: "video-file",
-      src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1791054732/v3_n32t6f.mp4",
-      title: "Témoignage 2"
+      src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1796922958/WhatsApp_Video_2026-12-10_at_5.24.05_PM_olkhey.mp4",
+      title: "Témoignage 2",
     },
     {
       id: "v3",
       type: "video-file",
-      src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1791054739/v5_stru8d.mp4",
-      title: "Témoignage 3"
+      src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1796922946/WhatsApp_Video_2026-12-10_at_5.54.04_PM_keckmi.mp4",
+      title: "Témoignage 3",
     },
     {
       id: "v5",
       type: "video-file",
-      src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1791054770/v2_qiqbaz.mp4",
-      title: "Témoignage 5"
+      src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1791054739/v5_stru8d.mp4",
+      title: "Témoignage 4",
     },
     {
       id: "v4",
       type: "video-file",
-      src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1791054744/v4_lcjzrd.mp4",
-      title: "Témoignage 4"
+      src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1796923691/WhatsApp_Video_2026-12-10_at_1.22.25_PM_ty8p67.mp4",
+      title: "Témoignage 5",
     },
+    {
+      id: "v6",
+      type: "video-file",
+      src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1791054744/v4_lcjzrd.mp4",
+      title: "Témoignage 6",
+    },
+    {
+      id: "v7",
+      type: "video-file",
+      src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1796862746/v6_niiue6.mp4",
+      title: "Témoignage 7",
+    },
+    {
+      id: "v8",
+      type: "video-file",
+      src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1791054732/v3_n32t6f.mp4",
+      title: "Témoignage 8",
+    },
+    // Témoignages images 8 à 12
+    { id: "t8", type: "image", src: t8, title: "Témoignage 8" },
+    { id: "t9", type: "image", src: t9, title: "Témoignage 9" },
+    { id: "t10", type: "image", src: t10, title: "Témoignage 10" },
+    { id: "t11", type: "image", src: t11, title: "Témoignage 11" },
+    { id: "t12", type: "image", src: t12, title: "Témoignage 12" },
+  ],
 
-    // --- LES IMAGES PRIORITAIRES ---
-    { id: "r0", type: "image", src: "/r0.jpeg" },
-    { id: "r22", type: "image", src: "/r22.png" },
-    { id: "r20", type: "image", src: "/r20.png" },
+  // ========== 3. OFFRES VALIDÉES PAR MES ÉTUDIANTS (8+ MISSIONS) ==========
+  studentOffers: [
+    { id: "m1", type: "image", src: m1 },
+    { id: "m2", type: "image", src: m2 },
+    { id: "m3", type: "image", src: m3 },
+    { id: "m4", type: "image", src: m4 },
+    { id: "m5", type: "image", src: m5 },
+    { id: "m6", type: "image", src: m6 },
+    { id: "m7", type: "image", src: m7 },
+    { id: "m8", type: "image", src: m8 },
+    { id: "m9", type: "image", src: m9 },
+    { id: "m10", type: "image", src: m10 },
+    { id: "m11", type: "image", src: m11 },
+  ],
 
-    // --- LE RESTE DES IMAGES (Captures d'écran) ---
-    { id: "r1", type: "image", src: "/r1.jpg" },
-    { id: "r2", type: "image", src: "/r2.jpg" },
-    { id: "r3", type: "image", src: "/r3.PNG" }, // Attention à l'extension en majuscule !
-    { id: "r4", type: "image", src: "/r4.jpg" },
-    { id: "r5", type: "image", src: "/r5.jpg" },
-    { id: "r6", type: "image", src: "/r6.PNG" }, // Attention à l'extension en majuscule !
-    { id: "r7", type: "image", src: "/r7.jpg" },
-    { id: "r8", type: "image", src: "/r8.png" },
-    { id: "r9", type: "image", src: "/r9.png" },
-    { id: "r10", type: "image", src: "/r10.jpg" },
-    { id: "r11", type: "image", src: "/r11.png" },
-    { id: "r12", type: "image", src: "/r12.png" },
-    { id: "r13", type: "image", src: "/r13.jpg" },
-    { id: "r14", type: "image", src: "/r14.jpg" },
-    { id: "r15", type: "image", src: "/r15.jpg" },
-    { id: "r16", type: "image", src: "/r16.png" },
-    { id: "r17", type: "image", src: "/r17.png" },
-    { id: "r18", type: "image", src: "/r18.png" },
-    { id: "r19", type: "image", src: "/r19.png" },
-    { id: "r21", type: "image", src: "/r21.png" },
-    { id: "r23", type: "image", src: "/r23.png" },
+  // ========== 4. PREUVES PERSONNELLES (10 CARDS) ==========
+  // (Images placées dans public/proofs/)
+  personalProofs: [
+    { id: "p1", src: "/proofs/p1.png" },
+    { id: "p2", src: "/proofs/p2.png" },
+    { id: "p3", src: "/proofs/p3.png" },
+    { id: "p4", src: "/proofs/p4.png" },
+    { id: "p5", src: "/proofs/p5.png" },
+    { id: "p6", src: "/proofs/p6.jpg" },
+    { id: "p7", src: "/proofs/p7.jpg" },
+    { id: "p8", src: "/proofs/p8.jpg" },
+    { id: "p9", src: "/proofs/p9.PNG" },
+    { id: "p10", src: "/proofs/p10.PNG" },
+  ],
+
+  // ========== 5. FAQ ==========
+  faq: [
+    {
+      question: "L'appel est-il payant ?",
+      answer:
+        "Non. L'appel de 30 minutes est gratuit et sans engagement. Tu poses tes questions, on t'explique le programme, et tu décides ensuite.",
+    },
+    {
+      question: "Je n'ai aucune expérience, est-ce un problème ?",
+      answer:
+        "Non. Si tu sais écrire un message sur WhatsApp, tu as déjà la base. La formation part de zéro et te guide pas à pas.",
+    },
+    {
+      question: "Est-ce que je dois apparaître à l'écran ?",
+      answer:
+        "Jamais. Tu écris, c'est tout. Personne n'a besoin de connaître ton visage.",
+    },
+    {
+      question: "Combien de temps dois-je y consacrer ?",
+      answer:
+        "Une à deux heures par jour suffisent. Plus tu ouvres de conversations, plus tu avances vite.",
+    },
+    {
+      question: "Combien puis-je gagner ?",
+      answer:
+        "Ça dépend de ton implication. Certains de mes élèves dépassent 2 000 $ de commissions par mois. Je ne te promets pas de chiffre magique : je te donne une méthode et des opportunités réelles, dont des stages à 100–200 $ par semaine pour commencer.",
+    },
+    {
+      question: "Avec quels entrepreneurs vais-je travailler ?",
+      answer:
+        "Tu n'as pas à chercher seul : je t'envoie chaque jour des offres d'entrepreneurs qui recrutent des setters. Tu postules, et je facilite la mise en relation jusqu'à ton premier contrat.",
+    },
+    {
+      question: "Et si ça ne marche pas pour moi ?",
+      answer:
+        "Si tu suis les étapes pendant 27 jours et que tu n'as pas touché ta première commission, tu es remboursé en totalité. Et je reste avec toi.",
+    },
   ],
 };

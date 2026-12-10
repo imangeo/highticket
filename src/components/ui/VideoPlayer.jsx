@@ -1,31 +1,344 @@
-import { Play } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Play, Loader2, RotateCcw, PlayCircle } from "lucide-react";
 
-export default function VideoPlayer({ url, placeholderTitle = "Vidéo" }) {
-  if (url?.trim()) {
+export default function VideoPlayer({
+  src = "",
+  url = "",
+  title = "Vidéo de présentation",
+  poster = "",
+  priority = true,
+}) {
+  const videoSrc = (src || url || "").trim();
+  const videoRef = useRef(null);
+  const containerRef = useRef(null);
+  const maxWatchedRef = useRef(0);
+
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState(1);
+  const [aspectRatio, setAspectRatio] = useState("16/9");
+
+  // État pour afficher la demande de reprise
+  const [showResumePrompt, setShowResumePrompt] = useState(false);
+  const [savedResumeTime, setSavedResumeTime] = useState(0);
+
+  const availableSpeeds = [1, 1.5];
+  const storageKey = `ht_video_progress_${videoSrc}`;
+
+  const autoPoster =
+    poster ||
+    (videoSrc.includes("cloudinary.com")
+      ? videoSrc.replace(/\.(mp4|mov|webm)(\?.*)?$/i, ".jpg")
+      : undefined);
+
+  // Formattage du temps en mm:ss pour l'affichage
+  const formatTime = (timeInSeconds) => {
+    const minutes = Math.floor(timeInSeconds / 60);
+    const seconds = Math.floor(timeInSeconds % 60);
+    return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+  };
+
+  // 1. Vérification à l'ouverture si une progression précédente existe
+  useEffect(() => {
+    if (!videoSrc) return;
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+      const parsedTime = parseFloat(saved);
+      // Si l'utilisateur a vu au moins 5 secondes
+      if (parsedTime > 5) {
+        setSavedResumeTime(parsedTime);
+        setShowResumePrompt(true);
+      }
+    }
+  }, [videoSrc, storageKey]);
+
+  // 2. Gestion des évènements vidéo
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.muted = false;
+    video.volume = 1;
+
+    const onTimeUpdate = () => {
+      if (video.duration) {
+        const cur = video.currentTime;
+
+        // VERROUILLAGE ANTI-AVANCE
+        if (cur > maxWatchedRef.current + 1.2) {
+          video.currentTime = maxWatchedRef.current;
+          return;
+        }
+
+        if (cur > maxWatchedRef.current) {
+          maxWatchedRef.current = cur;
+        }
+
+        setProgress((cur / video.duration) * 100);
+
+        if (cur > 3 && cur < video.duration - 3) {
+          localStorage.setItem(storageKey, cur.toString());
+        }
+      }
+    };
+
+    const onSeeking = () => {
+      if (video.currentTime > maxWatchedRef.current + 0.5) {
+        video.currentTime = maxWatchedRef.current;
+      }
+    };
+
+    const onLoadedMetadata = () => {
+      if (video.videoWidth && video.videoHeight) {
+        setAspectRatio(`${video.videoWidth} / ${video.videoHeight}`);
+      }
+    };
+
+    const onEnded = () => {
+      setIsPlaying(false);
+      setProgress(100);
+      localStorage.removeItem(storageKey);
+    };
+
+    video.addEventListener("timeupdate", onTimeUpdate);
+    video.addEventListener("seeking", onSeeking);
+    video.addEventListener("loadedmetadata", onLoadedMetadata);
+    video.addEventListener("ended", onEnded);
+
+    return () => {
+      video.removeEventListener("timeupdate", onTimeUpdate);
+      video.removeEventListener("seeking", onSeeking);
+      video.removeEventListener("loadedmetadata", onLoadedMetadata);
+      video.removeEventListener("ended", onEnded);
+    };
+  }, [videoSrc, storageKey]);
+
+  // Continuer là où on s'était arrêté
+  const handleResumePlayback = (e) => {
+    e.stopPropagation();
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.currentTime = savedResumeTime;
+    maxWatchedRef.current = savedResumeTime;
+    setShowResumePrompt(false);
+
+    video.muted = false;
+    video
+      .play()
+      .then(() => setIsPlaying(true))
+      .catch(() => {
+        video.muted = true;
+        video.play();
+        setIsPlaying(true);
+      });
+  };
+
+  // Recommencer depuis le début
+  const handleRestartFromBeginning = (e) => {
+    e.stopPropagation();
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.currentTime = 0;
+    maxWatchedRef.current = 0;
+    setProgress(0);
+    localStorage.removeItem(storageKey);
+    setShowResumePrompt(false);
+
+    video.muted = false;
+    video
+      .play()
+      .then(() => setIsPlaying(true))
+      .catch(() => {
+        video.muted = true;
+        video.play();
+        setIsPlaying(true);
+      });
+  };
+
+  const togglePlay = () => {
+    // Si la boîte de reprise est affichée, forcer le choix de l'utilisateur
+    if (showResumePrompt) return;
+
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (video.paused) {
+      video.muted = false;
+      video
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {
+          video.muted = true;
+          video.play();
+          setIsPlaying(true);
+        });
+    } else {
+      video.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  const changeSpeed = (e) => {
+    e.stopPropagation();
+    const video = videoRef.current;
+    if (!video) return;
+    const currentIndex = availableSpeeds.indexOf(playbackSpeed);
+    const nextSpeed =
+      availableSpeeds[(currentIndex + 1) % availableSpeeds.length];
+    video.playbackRate = nextSpeed;
+    setPlaybackSpeed(nextSpeed);
+  };
+
+  const toggleFullScreen = (e) => {
+    e.stopPropagation();
+    if (!containerRef.current) return;
+    if (!document.fullscreenElement) {
+      containerRef.current.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  };
+
+  if (!videoSrc) {
     return (
-      <div className="card-hard overflow-hidden aspect-video bg-ink">
-        <iframe
-          src={url}
-          title={placeholderTitle}
-          className="w-full h-full"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-        />
+      <div className="aspect-video w-full rounded-none bg-[#0d1018] border border-[#1f2536] flex flex-col items-center justify-center p-6 text-center select-none">
+        <div className="w-16 h-16 rounded-none bg-white/10 border border-white/20 flex items-center justify-center mb-3">
+          <Play size={26} fill="white" className="ml-1 text-white" />
+        </div>
+        <p className="font-bold text-xs text-white/50">{title}</p>
       </div>
     );
   }
 
   return (
-    <div className="card-hard aspect-video flex flex-col items-center justify-center bg-sky/40 p-6 text-center cursor-pointer group">
-      <div className="w-16 h-16 sm:w-20 sm:h-20 bg-ink text-white rounded-full flex items-center justify-center mb-4 border-3 border-ink group-hover:scale-105 transition-transform">
-        <Play size={28} fill="currentColor" className="ml-1" />
+    <div
+      ref={containerRef}
+      onContextMenu={(e) => e.preventDefault()}
+      onClick={togglePlay}
+      style={{ aspectRatio }}
+      className="group relative w-full rounded-none overflow-hidden bg-black border border-[#1f2536] shadow-2xl cursor-pointer select-none"
+    >
+      {/* BALISE VIDÉO SANS TÉLÉCHARGEMENT */}
+      <video
+        ref={videoRef}
+        src={videoSrc}
+        poster={autoPoster}
+        playsInline
+        preload={priority ? "auto" : "metadata"}
+        controlsList="nodownload noplaybackrate nofullscreen"
+        disablePictureInPicture
+        className="w-full h-full object-contain block mx-auto rounded-none"
+        onWaiting={() => setIsLoading(true)}
+        onPlaying={() => setIsLoading(false)}
+        onCanPlay={() => setIsLoading(false)}
+      />
+
+      {/* CHARGEMENT EN COURS */}
+      {isLoading && (
+        <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-20 pointer-events-none">
+          <Loader2 className="animate-spin text-white" size={36} />
+        </div>
+      )}
+
+      {/* POPUP / MODALE RECTANGULAIRE DE REPRISE DE LA VIDÉO */}
+      {showResumePrompt && (
+        <div
+          className="absolute inset-0 bg-black/80 backdrop-blur-sm z-30 flex items-center justify-center p-4"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="bg-[#0d1018] border border-[#1f2536] p-5 sm:p-7 max-w-sm w-full text-center shadow-2xl rounded-none animate-[toastIn_0.2s_ease-out]">
+            <p className="text-white font-bold text-sm sm:text-base mb-1.5 uppercase tracking-wide">
+              Reprendre la vidéo ?
+            </p>
+            <p className="text-[#9aa3b8] text-xs sm:text-sm mb-6">
+              Tu t'étais arrêté à{" "}
+              <span className="text-white font-mono font-bold">
+                {formatTime(savedResumeTime)}
+              </span>
+              .
+            </p>
+
+            <div className="flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={handleResumePlayback}
+                className="w-full py-2.5 px-4 bg-[#2563eb] hover:bg-blue-600 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all rounded-none shadow-md"
+              >
+                <PlayCircle size={16} />
+                Continuer la lecture
+              </button>
+
+              <button
+                type="button"
+                onClick={handleRestartFromBeginning}
+                className="w-full py-2.5 px-4 bg-white/10 hover:bg-white/20 text-[#d3daea] hover:text-white font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border border-white/15 transition-all rounded-none"
+              >
+                <RotateCcw size={15} />
+                Recommencer du début
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* BOUTON PLAY CENTRÉ EN PAUSE (quand pas de popup) */}
+      {!isPlaying && !showResumePrompt && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-[1px] transition-all z-10 pointer-events-none">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-black/60 border border-white/30 backdrop-blur-md flex items-center justify-center text-white shadow-[0_8px_30px_rgba(0,0,0,0.8)] transform group-hover:scale-105 transition-all">
+            <Play
+              size={28}
+              fill="white"
+              className="ml-1 text-white drop-shadow-md"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* CONTRÔLES BAS DROITE : VITESSE + PLEIN ÉCRAN */}
+      <div
+        className="absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 flex items-center gap-2 z-20"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={changeSpeed}
+          className="px-2 py-0.5 rounded-none text-[11px] font-mono font-bold text-white bg-black/70 hover:bg-black border border-white/25 transition-all shadow-sm"
+          title="Modifier la vitesse"
+        >
+          {playbackSpeed}x
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleFullScreen}
+          className="p-1 text-white/90 hover:text-white transition-colors drop-shadow-md"
+          aria-label="Plein écran"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+          </svg>
+        </button>
       </div>
-      <p className="font-black text-lg uppercase tracking-tight">
-        {placeholderTitle}
-      </p>
-      <p className="text-sm text-ink/50 mt-1">
-        [Insérer l’URL dans site.config.js]
-      </p>
+
+      {/* BARRE DE PROGRESSION BLANCHE */}
+      <div className="absolute bottom-0 left-0 right-0 h-1 sm:h-1.5 bg-white/20 w-full pointer-events-none z-20">
+        <div
+          className="h-full bg-white shadow-[0_0_10px_#ffffff] transition-[width] duration-100 ease-linear"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
     </div>
   );
 }

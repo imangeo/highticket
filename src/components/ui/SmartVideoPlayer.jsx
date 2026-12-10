@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from "react";
-import { Play, RotateCcw, Loader2, VideoOff } from "lucide-react";
+import { Loader2, VideoOff } from "lucide-react";
 
 const VIDEO_PLAY_EVENT = "smart-video-play";
 
 export default function SmartVideoPlayer({
   src,
-  title = "Vidéo",
+  title = "Contenu",
   type = "file",
+  priority = false,
 }) {
   const videoRef = useRef(null);
   const containerRef = useRef(null);
@@ -14,36 +15,29 @@ export default function SmartVideoPlayer({
 
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
-  const [showPrompt, setShowPrompt] = useState(false);
-  const [savedTime, setSavedTime] = useState(0);
 
-  const storageKey = `video_progress_${src}`;
-  const isSrcInvalid = !src || src.trim() === "";
+  const cleanSrc = (src || "").trim();
+  const isSrcInvalid = !cleanSrc;
 
-  // ASTUCE MOBILE :
-  // 1) Ajoute #t=0.001 pour forcer l'affichage de la 1ère frame sur iOS/Android
+  // Détection photo vs vidéo
+  const isImage =
+    type === "image" ||
+    /\.(jpg|jpeg|png|webp|gif|svg|avif)(\?.*)?$/i.test(cleanSrc) ||
+    (!cleanSrc.includes("/video/upload/") &&
+      cleanSrc.includes("/image/upload/"));
+
   const videoSrcWithTime =
-    src && type === "file" && !src.includes("#t=") ? `${src}#t=0.001` : src;
+    cleanSrc && !isImage && !cleanSrc.includes("#t=")
+      ? `${cleanSrc}#t=0.001`
+      : cleanSrc;
 
-  // 2) Poster Auto Cloudinary (.jpg) pour affichage instantané sans charger la vidéo
-  const autoCloudinaryPoster = src?.includes("cloudinary.com")
-    ? src.replace(/\.(mp4|mov|webm)(\?.*)?$/i, ".jpg")
-    : undefined;
-
-  useEffect(() => {
-    if (type !== "file" || isSrcInvalid) return;
-
-    const saved = localStorage.getItem(storageKey);
-    if (saved) {
-      const parsedTime = parseFloat(saved);
-      if (parsedTime > 3) {
-        setSavedTime(parsedTime);
-        setShowPrompt(true);
-      }
-    }
-  }, [src, type, storageKey, isSrcInvalid]);
+  const autoCloudinaryPoster =
+    cleanSrc?.includes("cloudinary.com") && !isImage
+      ? cleanSrc.replace(/\.(mp4|mov|webm)(\?.*)?$/i, ".jpg")
+      : undefined;
 
   useEffect(() => {
+    if (isImage) return;
     const handleOtherVideoPlay = (event) => {
       if (event.detail?.id !== uniqueId.current) {
         if (videoRef.current && !videoRef.current.paused) {
@@ -54,10 +48,10 @@ export default function SmartVideoPlayer({
     window.addEventListener(VIDEO_PLAY_EVENT, handleOtherVideoPlay);
     return () =>
       window.removeEventListener(VIDEO_PLAY_EVENT, handleOtherVideoPlay);
-  }, []);
+  }, [isImage]);
 
   useEffect(() => {
-    if (type !== "file" || !videoRef.current || isSrcInvalid) return;
+    if (isImage || type !== "file" || !videoRef.current || isSrcInvalid) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (
@@ -68,36 +62,11 @@ export default function SmartVideoPlayer({
           videoRef.current.pause();
         }
       },
-      { threshold: 0.3 },
+      { threshold: 0.25 },
     );
     if (containerRef.current) observer.observe(containerRef.current);
     return () => observer.disconnect();
-  }, [type, isSrcInvalid]);
-
-  const handleTimeUpdate = () => {
-    if (!videoRef.current) return;
-    const currentTime = videoRef.current.currentTime;
-    if (currentTime > 2 && currentTime < videoRef.current.duration - 2) {
-      localStorage.setItem(storageKey, currentTime.toString());
-    }
-  };
-
-  const handleResume = () => {
-    if (videoRef.current) {
-      videoRef.current.currentTime = savedTime;
-      videoRef.current.play().catch(() => {});
-    }
-    setShowPrompt(false);
-  };
-
-  const handleRestart = () => {
-    if (videoRef.current) {
-      videoRef.current.currentTime = 0;
-      videoRef.current.play().catch(() => {});
-    }
-    localStorage.removeItem(storageKey);
-    setShowPrompt(false);
-  };
+  }, [isImage, type, isSrcInvalid]);
 
   const handleVideoPlay = () => {
     setIsLoading(false);
@@ -106,23 +75,23 @@ export default function SmartVideoPlayer({
     );
   };
 
-  if (type === "youtube") {
+  // 1. RENDU IMAGE : Prend sa taille naturelle sans composant vidéo
+  if (isImage) {
     return (
-      <div className="card-dark overflow-hidden aspect-video w-full bg-black relative">
-        <iframe
-          src={src}
-          title={title}
-          className="absolute inset-0 w-full h-full"
-          allowFullScreen
-        />
-      </div>
+      <img
+        src={cleanSrc}
+        alt={title || "Preuve"}
+        className="w-full h-auto block rounded-2xl"
+        loading="lazy"
+      />
     );
   }
 
+  // 2. ERREUR OU SOURCE MANQUANTE
   if (isSrcInvalid || hasError) {
     return (
-      <div className="card-dark min-h-[220px] flex flex-col items-center justify-center p-4 text-center bg-black/80 w-full">
-        <VideoOff size={28} className="text-white/30 mb-2" />
+      <div className="min-h-[160px] flex flex-col items-center justify-center p-4 text-center bg-[#0d1018] rounded-2xl border border-[#1f2536] w-full">
+        <VideoOff size={26} className="text-white/30 mb-2" />
         <p className="font-bold text-xs text-white/40 uppercase tracking-widest">
           {title}
         </p>
@@ -130,61 +99,29 @@ export default function SmartVideoPlayer({
     );
   }
 
+  // 3. RENDU VIDÉO : Taille 100% naturelle et fluide
   return (
     <div
       ref={containerRef}
-      // On retire aspect-[9/16], la div s'adapte à la vidéo
-      className="relative card-dark overflow-hidden w-full bg-black flex items-center justify-center"
+      onContextMenu={(e) => e.preventDefault()}
+      className="relative w-full overflow-hidden bg-black flex items-center justify-center rounded-2xl select-none"
     >
-      {/* SPINNER UNIQUE SANS TEXTE */}
       {isLoading && (
-        <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center z-20 pointer-events-none">
-          <Loader2
-            className="animate-spin text-white"
-            size={32}
-            strokeWidth={2.5}
-          />
+        <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-20 pointer-events-none">
+          <Loader2 className="animate-spin text-[#38bdf8]" size={30} />
         </div>
       )}
 
-      {/* OVERLAY DE REPRISE */}
-      {showPrompt && (
-        <div className="absolute inset-0 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center z-30 p-4 text-center">
-          <p className="text-white font-bold text-sm mb-4 leading-snug">
-            Reprendre la vidéo ?
-          </p>
-          <div className="flex flex-col gap-2.5 w-full max-w-[180px]">
-            <button
-              onClick={handleResume}
-              className="w-full flex items-center justify-center gap-2 border border-white/30 bg-white/10 rounded-full px-3 py-2 text-white font-bold text-xs hover:bg-white/20 transition-colors"
-            >
-              <Play size={14} fill="currentColor" />
-              <span>Continuer</span>
-            </button>
-            <button
-              onClick={handleRestart}
-              className="w-full flex items-center justify-center gap-2 border border-white/30 rounded-full px-3 py-2 text-white/70 font-bold text-xs hover:bg-white/10 transition-colors"
-            >
-              <RotateCcw size={14} />
-              <span>Recommencer</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 
-        BALISE VIDÉO : 
-        - object-contain : AUCUN ZOOM, affiche 100% de l'image.
-        - max-h-[75vh] / max-h-[80vh] limite juste la hauteur pour ne pas dépasser l'écran.
-      */}
       <video
         ref={videoRef}
         src={videoSrcWithTime}
         poster={autoCloudinaryPoster}
-        className="w-full h-auto max-h-[80vh] object-contain bg-black block mx-auto rounded-xl"
+        className="w-full h-auto block rounded-2xl bg-black"
         controls
+        controlsList="nodownload noplaybackrate"
+        disablePictureInPicture
         playsInline
-        preload="metadata"
+        preload={priority ? "auto" : "metadata"}
         onWaiting={() => setIsLoading(true)}
         onPlaying={() => setIsLoading(false)}
         onCanPlay={() => setIsLoading(false)}
@@ -193,7 +130,6 @@ export default function SmartVideoPlayer({
           setIsLoading(false);
           setHasError(true);
         }}
-        onTimeUpdate={handleTimeUpdate}
         onPlay={handleVideoPlay}
       />
     </div>
