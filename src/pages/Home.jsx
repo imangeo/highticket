@@ -289,7 +289,7 @@ export default function Home() {
           </p>
 
           {/* Grille Témoignages */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-14 text-left items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-14 text-left items-start">
             {testimonials.map((item, index) => {
               const isVideo =
                 item?.type === "video-file" ||
@@ -302,7 +302,12 @@ export default function Home() {
                       key={item?.id || index}
                       className="w-full rounded-2xl overflow-hidden bg-black border border-[#1f2536] shadow-lg"
                     >
-                      <SmartVideoPlayer src={item.src} title={item.title} />
+                      <SmartVideoPlayer
+                        src={item.src}
+                        title={item.title}
+                        name={item.name}
+                        country={item.country}
+                      />
                     </div>
                   );
                 }
@@ -325,13 +330,13 @@ export default function Home() {
               return (
                 <div
                   key={item?.id || index}
-                  className="w-full rounded-2xl overflow-hidden bg-[#111521] border border-[#1f2536] shadow-lg group"
+                  className="w-full rounded-none overflow-hidden bg-[#111521] border border-[#1f2536] shadow-lg group"
                 >
                   {item?.src ? (
                     <img
                       src={item.src}
                       alt={item.title || "Témoignage"}
-                      className="w-full h-auto block rounded-2xl group-hover:scale-[1.02] transition-transform duration-300"
+                      className="w-full h-auto block rounded-none group-hover:scale-[1.02] transition-transform duration-300"
                       loading="lazy"
                     />
                   ) : (
@@ -364,13 +369,13 @@ export default function Home() {
               {studentOffers.map((offer, i) => (
                 <div
                   key={offer?.id || i}
-                  className="w-full rounded-2xl overflow-hidden bg-[#111521] border border-[#1f2536] shadow-md group"
+                  className="w-full rounded-none overflow-hidden bg-[#111521] border border-[#1f2536] shadow-md group"
                 >
                   {offer?.src ? (
                     <img
                       src={offer.src}
                       alt={offer.title || `mission_${i + 1}`}
-                      className="w-full h-auto block rounded-2xl group-hover:scale-[1.02] transition-transform duration-300"
+                      className="w-full h-auto block rounded-none group-hover:scale-[1.02] transition-transform duration-300"
                       loading="lazy"
                     />
                   ) : (
@@ -423,20 +428,34 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="card-box p-6 flex gap-4 items-start bg-[#111521]">
-              <div className="w-8 h-8 rounded-full bg-[#5a8bff] text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5">
+            {/* Étape 2 */}
+            <div className="card-box relative overflow-hidden group">
+              <div className="text-5xl font-black text-white/5 absolute -right-2 -top-2 select-none">
+                02
+              </div>
+              <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 text-[#5a8bff] flex items-center justify-center font-bold mb-4">
                 2
               </div>
-              <div>
-                <h3 className="font-bold text-base sm:text-lg mb-1.5 text-white">
-                  Tu es formé de A à Z
-                </h3>
-                <p className="text-sm sm:text-base text-[#9aa3b8] leading-relaxed">
-                  Étape par étape, en partant de zéro. Si tu sais écrire un
-                  message WhatsApp, tu as déjà la base. Appels en direct pour
-                  tes questions.
-                </p>
+              <h3 className="text-lg font-bold text-white mb-2">
+                Mise en pratique & Premiers gains
+              </h3>
+
+              {/* Phrase ajoutée au-dessus de 100 - 200$ */}
+              <p className="text-sm sm:text-base font-bold text-[#38bdf8] mb-3 leading-snug">
+                Tu commences à gagner pendant ta formation avec ou sans contrat.
+              </p>
+
+              {/* 100 - 200$ */}
+              <div className="inline-block px-3 py-1 rounded bg-white/5 border border-white/10 text-white font-black text-lg mb-3">
+                100 - 200$
               </div>
+
+              {/* Texte explicatif actuel intact */}
+              <p className="text-sm sm:text-base text-[#9aa3b8] leading-relaxed">
+                Dès la 2e semaine, tu appliques directement nos méthodes de
+                prospection et nos scripts sur le terrain pour décrocher tes
+                premières commissions.
+              </p>
             </div>
 
             <div className="card-box p-6 flex gap-4 items-start bg-[#111521]">
