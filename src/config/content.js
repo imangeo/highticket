@@ -125,9 +125,9 @@ export const CONTENT = {
     { id: "p5", src: "/proofs/p5.jpeg" },
     { id: "p6", src: "/proofs/p6.jpg" },
     { id: "p7", src: "/proofs/p7.jpg" },
-    { id: "p8", src: "/proofs/p8.jpg" },
-    { id: "p9", src: "/proofs/p9.PNG" },
-    { id: "p10", src: "/proofs/p10.PNG" },
+    { id: "p8", src: "/proofs/p8.jpeg" },
+    { id: "p9", src: "/proofs/p9.jpeg" },
+    { id: "p10", src: "/proofs/p10.jpeg" },
   ],
 
   // ========== 5. FAQ ==========
