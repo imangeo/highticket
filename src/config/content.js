@@ -118,11 +118,11 @@ export const CONTENT = {
   // ========== 4. PREUVES PERSONNELLES (10 CARDS) ==========
   // (Images placées dans public/proofs/)
   personalProofs: [
-    { id: "p1", src: "/proofs/p1.png" },
-    { id: "p2", src: "/proofs/p2.png" },
-    { id: "p3", src: "/proofs/p3.png" },
-    { id: "p4", src: "/proofs/p4.png" },
-    { id: "p5", src: "/proofs/p5.png" },
+    { id: "p1", src: "/proofs/p1.jpeg" },
+    { id: "p2", src: "/proofs/p2.jpeg" },
+    { id: "p3", src: "/proofs/p3.jpeg" },
+    { id: "p4", src: "/proofs/p4.jpeg" },
+    { id: "p5", src: "/proofs/p5.jpeg" },
     { id: "p6", src: "/proofs/p6.jpg" },
     { id: "p7", src: "/proofs/p7.jpg" },
     { id: "p8", src: "/proofs/p8.jpg" },
