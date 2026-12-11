@@ -137,6 +137,9 @@ export default function Home() {
             </div>
 
             <div className="card-box p-4 sm:p-5 bg-[#0d1018] border-[#1f2536] text-center flex flex-col justify-center items-center">
+              <p className="text-sm sm:text-base font-bold text-white mb-2">
+                Tu commences à gagner pendant ta formation avec ou sans contrat.
+              </p>
               <div className="text-2xl sm:text-3xl font-black text-[#eef1f8]">
                 100 - 200$
               </div>

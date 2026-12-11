@@ -8,7 +8,7 @@ export default function SmartVideoPlayer({
   title = "Contenu",
   type = "file",
   priority = false,
-  name, // Reçu uniquement pour les vidéos concernées
+  name, // Reçu uniquement pour les vidéos où tu l'as défini
   country, // Ex: "le Sénégal", "la Côte d'Ivoire", etc.
 }) {
   const videoRef = useRef(null);
@@ -108,18 +108,13 @@ export default function SmartVideoPlayer({
   // 3. RENDU VIDÉO
   return (
     <div className="w-full flex flex-col">
-      {/* S'affiche UNIQUEMENT si la variable 'name' est définie dans content.js */}
+      {/* S'affiche UNIQUEMENT si 'name' existe */}
       {name && (
         <div className="px-3.5 py-2.5 bg-[#0d1018] border-b border-[#1f2536] text-left select-none">
           {isPlaying ? (
             <p className="text-xs sm:text-sm font-bold text-[#38bdf8] flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#38bdf8] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#38bdf8]"></span>
-              </span>
-              <span>
-                Écoute {name} {country ? `depuis ${country}` : ""}
-              </span>
+              <span className="w-2 h-2 rounded-full bg-[#38bdf8] animate-pulse inline-block" />
+              Ecoute {name} {country ? `depuis ${country}` : ""}
             </p>
           ) : (
             <p className="text-xs sm:text-sm font-bold text-white tracking-wide">
