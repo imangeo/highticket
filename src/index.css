@@ -255,6 +255,81 @@
   }
 }
 
+/* ==========================================================
+   TRANSITION RIDEAU SAFARI ROCK-SOLID (GPU Metal 60/120 FPS)
+   ========================================================== */
+.curtain-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 999999;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: hidden;
+}
+
+.curtain-wrapper.curtain-active {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.curtain-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.curtain-panel-blue {
+  background-color: #006bb3;
+}
+
+.curtain-panel-black {
+  background-color: #06070c;
+}
+
+/* ÉTAT IDLE : Prêt à droite (reset instantané sans transition) */
+.curtain-wrapper.is-idle .curtain-panel {
+  -webkit-transform: translate3d(100%, 0, 0);
+  transform: translate3d(100%, 0, 0);
+  -webkit-transition: none !important;
+  transition: none !important;
+}
+
+/* ÉTAT IN : Glissement de droite vers le centre */
+.curtain-wrapper.is-in .curtain-panel-blue {
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-transition: -webkit-transform 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.curtain-wrapper.is-in .curtain-panel-black {
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-transition: -webkit-transform 0.28s cubic-bezier(0.25, 1, 0.5, 1) 0.03s;
+  transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1) 0.03s;
+}
+
+/* ÉTAT OUT : Glissement du centre vers la gauche */
+.curtain-wrapper.is-out .curtain-panel-blue {
+  -webkit-transform: translate3d(-100%, 0, 0);
+  transform: translate3d(-100%, 0, 0);
+  -webkit-transition: -webkit-transform 0.26s cubic-bezier(0.5, 0, 0.75, 0) 0.02s;
+  transition: transform 0.26s cubic-bezier(0.5, 0, 0.75, 0) 0.02s;
+}
+
+.curtain-wrapper.is-out .curtain-panel-black {
+  -webkit-transform: translate3d(-100%, 0, 0);
+  transform: translate3d(-100%, 0, 0);
+  -webkit-transition: -webkit-transform 0.26s cubic-bezier(0.5, 0, 0.75, 0);
+  transition: transform 0.26s cubic-bezier(0.5, 0, 0.75, 0);
+}
+
 @keyframes shake {
 
   0%,
