@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Play, Loader2, RotateCcw, PlayCircle, Maximize } from "lucide-react";
+import { Play, Loader2, RotateCcw, PlayCircle } from "lucide-react";
 
 export default function VideoPlayer({
   src = "",
@@ -32,20 +32,17 @@ export default function VideoPlayer({
       ? videoSrc.replace(/\.(mp4|mov|webm)(\?.*)?$/i, ".jpg")
       : undefined);
 
-  // Formattage du temps en mm:ss pour l'affichage
   const formatTime = (timeInSeconds) => {
     const minutes = Math.floor(timeInSeconds / 60);
     const seconds = Math.floor(timeInSeconds % 60);
     return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
   };
 
-  // 1. Vérification au montage si une progression précédente existe
   useEffect(() => {
     if (!videoSrc) return;
     const saved = localStorage.getItem(storageKey);
     if (saved) {
       const parsedTime = parseFloat(saved);
-      // Si l'utilisateur a vu au moins 5 secondes
       if (parsedTime > 5) {
         setSavedResumeTime(parsedTime);
         setShowResumePrompt(true);
@@ -53,7 +50,6 @@ export default function VideoPlayer({
     }
   }, [videoSrc, storageKey]);
 
-  // 2. Gestion des évènements vidéo
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -65,7 +61,6 @@ export default function VideoPlayer({
       if (video.duration) {
         const cur = video.currentTime;
 
-        // VERROUILLAGE ANTI-AVANCE
         if (cur > maxWatchedRef.current + 1.2) {
           video.currentTime = maxWatchedRef.current;
           return;
@@ -114,7 +109,6 @@ export default function VideoPlayer({
     };
   }, [videoSrc, storageKey]);
 
-  // Continuer là où on s'était arrêté
   const handleResumePlayback = (e) => {
     e.stopPropagation();
     const video = videoRef.current;
@@ -135,7 +129,6 @@ export default function VideoPlayer({
       });
   };
 
-  // Recommencer depuis le début
   const handleRestartFromBeginning = (e) => {
     e.stopPropagation();
     const video = videoRef.current;
@@ -191,39 +184,6 @@ export default function VideoPlayer({
     setPlaybackSpeed(nextSpeed);
   };
 
-  // Gestion robuste du Plein Écran (Safari iOS + Android + Desktop)
-  const toggleFullScreen = (e) => {
-    e.stopPropagation();
-    const video = videoRef.current;
-    const container = containerRef.current;
-    if (!video) return;
-
-    // 1. Safari iOS (iPhone / iPad) - Requiert l'API native vidéo
-    if (video.webkitEnterFullscreen && !document.fullscreenElement) {
-      video.webkitEnterFullscreen();
-      return;
-    }
-
-    // 2. Navigateurs standards (PC, Mac, Android)
-    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-      if (container?.requestFullscreen) {
-        container.requestFullscreen().catch(() => {
-          if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
-        });
-      } else if (container?.webkitRequestFullscreen) {
-        container.webkitRequestFullscreen();
-      } else if (video.webkitEnterFullscreen) {
-        video.webkitEnterFullscreen();
-      }
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      } else if (document.webkitExitFullscreen) {
-        document.webkitExitFullscreen();
-      }
-    }
-  };
-
   if (!videoSrc) {
     return (
       <div className="aspect-video w-full rounded-2xl bg-[#0d1018] border border-[#1f2536] flex flex-col items-center justify-center p-6 text-center select-none">
@@ -243,7 +203,6 @@ export default function VideoPlayer({
       style={{ aspectRatio }}
       className="group relative w-full rounded-2xl overflow-hidden bg-black border border-[#1f2536] shadow-2xl cursor-pointer select-none"
     >
-      {/* BALISE VIDÉO */}
       <video
         ref={videoRef}
         src={videoSrc}
@@ -259,14 +218,13 @@ export default function VideoPlayer({
         onCanPlay={() => setIsLoading(false)}
       />
 
-      {/* CHARGEMENT EN COURS */}
       {isLoading && (
         <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-20 pointer-events-none">
           <Loader2 className="animate-spin text-[#38bdf8]" size={36} />
         </div>
       )}
 
-      {/* MODALE DESIGNÉE DE REPRISE DE LA VIDÉO (Centrée & Stable) */}
+      {/* MODALE DESIGNÉE DE REPRISE DE LA VIDÉO */}
       {showResumePrompt && (
         <div
           className="absolute inset-0 bg-black/85 backdrop-blur-md z-40 flex items-center justify-center p-3 sm:p-4 pointer-events-auto"
@@ -284,7 +242,6 @@ export default function VideoPlayer({
             </p>
 
             <div className="flex flex-col gap-2">
-              {/* Bouton Principal - Style CTA Shine */}
               <button
                 type="button"
                 onClick={handleResumePlayback}
@@ -294,7 +251,6 @@ export default function VideoPlayer({
                 <span>Continuer la lecture</span>
               </button>
 
-              {/* Bouton Secondaire - Style Matte */}
               <button
                 type="button"
                 onClick={handleRestartFromBeginning}
@@ -308,7 +264,7 @@ export default function VideoPlayer({
         </div>
       )}
 
-      {/* BOUTON PLAY CENTRÉ EN PAUSE (quand pas de popup) */}
+      {/* BOUTON PLAY EN PAUSE */}
       {!isPlaying && !showResumePrompt && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-[1px] transition-all z-10 pointer-events-none">
           <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-black/60 border border-white/30 backdrop-blur-md flex items-center justify-center text-white shadow-[0_8px_30px_rgba(0,0,0,0.8)] transform group-hover:scale-105 transition-all">
@@ -321,32 +277,22 @@ export default function VideoPlayer({
         </div>
       )}
 
-      {/* CONTRÔLES BAS DROITE : VITESSE + PLEIN ÉCRAN */}
+      {/* CONTRÔLE VITESSE SEULEMENT */}
       <div
-        className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 flex items-center gap-1.5 sm:gap-2 z-20"
+        className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 flex items-center z-20"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={changeSpeed}
-          className="px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold text-white bg-black/70 hover:bg-black border border-white/25 transition-all shadow-sm"
+          className="px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold text-white bg-black/70 hover:bg-black border border-white/25 transition-all shadow-sm cursor-pointer"
           title="Modifier la vitesse"
         >
           {playbackSpeed}x
         </button>
-
-        <button
-          type="button"
-          onClick={toggleFullScreen}
-          className="w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-black/70 hover:bg-black border border-white/25 text-white flex items-center justify-center transition-all cursor-pointer shadow-sm"
-          aria-label="Plein écran"
-        >
-          <Maximize size={13} className="sm:hidden" />
-          <Maximize size={15} className="hidden sm:block" />
-        </button>
       </div>
 
-      {/* BARRE DE PROGRESSION BLANCHE */}
+      {/* BARRE DE PROGRESSION */}
       <div className="absolute bottom-0 left-0 right-0 h-1 sm:h-1.5 bg-white/20 w-full pointer-events-none z-20">
         <div
           className="h-full bg-white shadow-[0_0_10px_#ffffff] transition-[width] duration-100 ease-linear"

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Loader2, VideoOff, Maximize } from "lucide-react";
+import { Loader2, VideoOff } from "lucide-react";
 
 const VIDEO_PLAY_EVENT = "smart-video-play";
 
@@ -28,14 +28,20 @@ export default function SmartVideoPlayer({
     (!cleanSrc.includes("/video/upload/") &&
       cleanSrc.includes("/image/upload/"));
 
-  const videoSrcWithTime =
-    cleanSrc && !isImage && !cleanSrc.includes("#t=")
-      ? `${cleanSrc}#t=0.001`
+  // Optimisation automatique Cloudinary pour chargement ultra-rapide
+  const optimizedVideoSrc =
+    cleanSrc &&
+    cleanSrc.includes("cloudinary.com/video/upload/") &&
+    !cleanSrc.includes("/q_auto")
+      ? cleanSrc.replace("/video/upload/", "/video/upload/q_auto,f_auto,w_600/")
       : cleanSrc;
 
+  // Poster Cloudinary optimisé pour affichage immédiat
   const autoCloudinaryPoster =
     cleanSrc?.includes("cloudinary.com") && !isImage
-      ? cleanSrc.replace(/\.(mp4|mov|webm)(\?.*)?$/i, ".jpg")
+      ? cleanSrc
+          .replace("/video/upload/", "/video/upload/so_0,q_auto,f_jpg,w_600/")
+          .replace(/\.(mp4|mov|webm)(\?.*)?$/i, ".jpg")
       : undefined;
 
   useEffect(() => {
@@ -80,24 +86,6 @@ export default function SmartVideoPlayer({
     );
   };
 
-  // Gestion robuste du plein écran (Safari iOS, Chrome, Firefox)
-  const toggleFullscreen = (e) => {
-    e.stopPropagation();
-    const video = videoRef.current;
-    if (!video) return;
-
-    if (video.requestFullscreen) {
-      video.requestFullscreen();
-    } else if (video.webkitEnterFullscreen) {
-      video.webkitEnterFullscreen();
-    } else if (video.webkitRequestFullscreen) {
-      video.webkitRequestFullscreen();
-    } else if (video.msRequestFullscreen) {
-      video.msRequestFullscreen();
-    }
-  };
-
-  // 1. RENDU IMAGE
   if (isImage) {
     return (
       <div className="w-full h-full flex items-center justify-center bg-black/60 rounded-xl overflow-hidden border border-[#1f2536]">
@@ -111,7 +99,6 @@ export default function SmartVideoPlayer({
     );
   }
 
-  // 2. ERREUR OU SOURCE MANQUANTE
   if (isSrcInvalid || hasError) {
     return (
       <div className="min-h-[120px] flex flex-col items-center justify-center p-3 text-center bg-[#0d1018] rounded-xl border border-[#1f2536] w-full">
@@ -123,10 +110,8 @@ export default function SmartVideoPlayer({
     );
   }
 
-  // 3. RENDU VIDÉO
   return (
     <div className="w-full flex flex-col rounded-xl sm:rounded-2xl overflow-hidden bg-black border border-[#1f2536] shadow-md">
-      {/* En-tête : S'affiche UNIQUEMENT quand la vidéo est en lecture */}
       {isPlaying && name && (
         <div className="px-2.5 py-1.5 bg-[#0d1018] border-b border-[#1f2536] text-left select-none animate-[toastIn_0.2s_ease-out]">
           <p className="text-[10px] sm:text-xs font-bold text-[#38bdf8] flex items-center gap-1.5 truncate">
@@ -151,14 +136,14 @@ export default function SmartVideoPlayer({
 
         <video
           ref={videoRef}
-          src={videoSrcWithTime}
+          src={optimizedVideoSrc}
           poster={autoCloudinaryPoster}
           className="w-full h-auto object-cover block bg-black"
           controls
           controlsList="nodownload noplaybackrate"
           playsInline
           webkit-playsinline="true"
-          preload={priority ? "auto" : "metadata"}
+          preload={priority ? "auto" : "none"}
           onWaiting={() => setIsLoading(true)}
           onPlaying={() => {
             setIsLoading(false);
@@ -168,24 +153,16 @@ export default function SmartVideoPlayer({
           onEnded={() => setIsPlaying(false)}
           onCanPlay={() => setIsLoading(false)}
           onLoadedData={() => setIsLoading(false)}
-          onError={() => {
+          onError={(e) => {
+            // Ignorer les interruptions de pause/scroll
+            const errorCode = e.target?.error?.code;
+            if (errorCode === 1) return; // MEDIA_ERR_ABORTED
             setIsLoading(false);
             setIsPlaying(false);
             setHasError(true);
           }}
           onPlay={handleVideoPlay}
         />
-
-        {/* Bouton Agrandir / Plein écran dédié pour mobile & desktop */}
-        <button
-          type="button"
-          onClick={toggleFullscreen}
-          aria-label="Plein écran"
-          className="absolute top-2 right-2 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-black/60 hover:bg-black/90 backdrop-blur-md border border-white/20 text-white flex items-center justify-center opacity-80 hover:opacity-100 transition-all cursor-pointer"
-        >
-          <Maximize size={13} className="sm:hidden" />
-          <Maximize size={15} className="hidden sm:block" />
-        </button>
       </div>
     </div>
   );
