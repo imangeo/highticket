@@ -13,44 +13,51 @@ export function PageTransitionProvider({ children }) {
     setIsTransitioning(true);
     setPhase("in");
 
-    // Phase 1 : Le rideau entre et recouvre l'écran (280ms)
+    // 1. Les rideaux entrent majestueusement depuis la droite (480ms)
     setTimeout(() => {
       navigate(to);
       window.scrollTo(0, 0);
       setPhase("out");
 
-      // Phase 2 : Le rideau s'efface vers la gauche (300ms)
+      // 2. Les rideaux s'effacent élégamment vers la gauche (460ms)
       setTimeout(() => {
         setIsTransitioning(false);
         setPhase("idle");
-      }, 300);
-    }, 280);
+      }, 460);
+    }, 480);
   };
 
   return (
     <TransitionContext.Provider value={{ navigateWithTransition }}>
       {children}
 
-      {/* RIDEAU DE TRANSITION (Invisible au repos) */}
       {isTransitioning && (
-        <div className="fixed inset-0 z-[9999] pointer-events-none overflow-hidden">
-          {/* 1. Volet Bleu Profond (sobre et mat) */}
+        <div className="fixed inset-0 z-[99999] pointer-events-auto overflow-hidden h-[100dvh] w-screen select-none">
+          {/* Rideau 1 : Bleu signature profond */}
           <div
-            className={`absolute inset-0 bg-[#172554] will-change-transform ${
+            className={`absolute inset-0 bg-[#006bb3] will-change-transform ${
               phase === "in"
-                ? "animate-[slideInRight_0.28s_cubic-bezier(0.76,0,0.24,1)_forwards]"
-                : "animate-[slideOutLeft_0.3s_cubic-bezier(0.76,0,0.24,1)_forwards]"
+                ? "animate-[curtainInRight_0.44s_cubic-bezier(0.77,0,0.175,1)_forwards]"
+                : "animate-[curtainOutLeft_0.44s_cubic-bezier(0.77,0,0.175,1)_forwards]"
             }`}
           />
 
-          {/* 2. Volet Noir Funnel (#06070c, la vraie couleur du site) */}
+          {/* Rideau 2 : Noir mat absolu (suit le bleu avec un décalage raffiné) */}
           <div
-            className={`absolute inset-0 bg-[#06070c] will-change-transform ${
+            className={`absolute inset-0 bg-[#06070c] will-change-transform border-l border-white/10 ${
               phase === "in"
-                ? "animate-[slideInRight_0.28s_cubic-bezier(0.76,0,0.24,1)_0.04s_forwards]"
-                : "animate-[slideOutLeft_0.3s_cubic-bezier(0.76,0,0.24,1)_0.02s_forwards]"
+                ? "animate-[curtainInRight_0.44s_cubic-bezier(0.77,0,0.175,1)_0.08s_forwards]"
+                : "animate-[curtainOutLeft_0.44s_cubic-bezier(0.77,0,0.175,1)_0.06s_forwards]"
             }`}
-          />
+          >
+            {/* Contenu Splash au centre pendant le passage */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center px-4">
+              <span className="text-xs sm:text-sm md:text-base font-black tracking-[0.28em] uppercase text-white drop-shadow-md">
+                H-T SETTING SCHOOL
+              </span>
+              <div className="mt-2.5 w-10 h-[2px] bg-[#006bb3] rounded-full animate-pulse" />
+            </div>
+          </div>
         </div>
       )}
     </TransitionContext.Provider>

@@ -234,24 +234,24 @@
   }
 }
 
-
-@keyframes slideInRight {
-  from {
-    transform: translateX(100%);
+/* Animation des rideaux avec accélération matérielle GPU */
+@keyframes curtainInRight {
+  0% {
+    transform: translate3d(100%, 0, 0);
   }
 
-  to {
-    transform: translateX(0%);
+  100% {
+    transform: translate3d(0%, 0, 0);
   }
 }
 
-@keyframes slideOutLeft {
-  from {
-    transform: translateX(0%);
+@keyframes curtainOutLeft {
+  0% {
+    transform: translate3d(0%, 0, 0);
   }
 
-  to {
-    transform: translateX(-100%);
+  100% {
+    transform: translate3d(-100%, 0, 0);
   }
 }
 
