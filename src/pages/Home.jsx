@@ -73,6 +73,10 @@ export default function Home() {
             montrer ton visage.
           </p>
 
+          <p className="text-lg sm:text-xl font-bold text-[#ff3d8b] mb-8">
+            Regarde jusqu'au bout : cette vidéo a été faite pour toi
+          </p>
+
           {/* VSL PLAYER */}
           <div className="card-box overflow-hidden mb-10 border-[#1f2536] shadow-2xl">
             <VideoPlayer
@@ -97,11 +101,6 @@ export default function Home() {
               Cette voix se trompe.
             </p>
           </div>
-
-
-          <p className="text-lg sm:text-xl font-bold text-[#ff3d8b] mb-8">
-            Regarde jusqu'au bout : cette vidéo a été faite pour toi
-          </p>
 
           {/* BOUTON + 2 TEXTES AVEC CHECK VERT */}
           <div className="flex flex-col items-center justify-center">
