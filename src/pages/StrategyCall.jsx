@@ -10,7 +10,7 @@ import {
   formatPhoneAsYouType,
   enforceCountryMaxPhoneDigits,
 } from "../utils/sanitize";
-import { AlertTriangle, CheckCircle2, ShieldCheck, Lock } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ShieldCheck, Lock, Phone  } from "lucide-react";
 import { fireConfetti } from "../utils/confetti";
 import WizardSteps from "../components/ui/WizardSteps";
 import VideoPlayer from "../components/ui/VideoPlayer";
@@ -37,17 +37,49 @@ export default function StrategyCall() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
 
-  useEffect(() => {
+  // Gestion fluide de la saisie et de la suppression du numéro
+  const handlePhoneChange = (rawValue) => {
+    // Si l'utilisateur a tout effacé
+    if (!rawValue || rawValue.trim() === "") {
+      setPhone("");
+      setDisplayPhone("");
+      return;
+    }
+
+    // On extrait uniquement les chiffres
+    const digitsOnly = rawValue.replace(/\D/g, "");
+    if (!digitsOnly) {
+      setPhone("");
+      setDisplayPhone("");
+      return;
+    }
+
+    const capped = enforceCountryMaxPhoneDigits(
+      digitsOnly,
+      country.code,
+      country.dial,
+    );
+    setPhone(capped);
+    setDisplayPhone(formatPhoneAsYouType(capped, country.code, country.dial));
+  };
+
+  // Re-formater si on change de pays
+  const handleCountrySelect = (newCountry) => {
+    setCountry(newCountry);
     if (phone) {
       const capped = enforceCountryMaxPhoneDigits(
         phone,
-        country.code,
-        country.dial,
+        newCountry.code,
+        newCountry.dial,
       );
       setPhone(capped);
-      setDisplayPhone(formatPhoneAsYouType(capped, country.code, country.dial));
+      setDisplayPhone(
+        formatPhoneAsYouType(capped, newCountry.code, newCountry.dial),
+      );
+    } else {
+      setDisplayPhone("");
     }
-  }, [country.code, country.dial, phone]);
+  };
 
   const handleIndexChange = (nextIndex, direction) => {
     setErrorMessage("");
@@ -167,11 +199,12 @@ export default function StrategyCall() {
             <label className="text-xs font-bold uppercase tracking-wider text-[#d3daea]">
               Pays <span className="text-[#ff3d8b]">*</span>
             </label>
-            <CountryPicker selected={country} onSelect={setCountry} />
+            <CountryPicker selected={country} onSelect={handleCountrySelect} />
           </div>
           <div className="flex flex-col gap-2 text-left">
             <label className="text-xs font-bold uppercase tracking-wider text-[#d3daea]">
-              Numéro WhatsApp (Uniquement Whatsapp) <span className="text-[#ff3d8b]">*</span>
+              Numéro WhatsApp (Uniquement Whatsapp){" "}
+              <span className="text-[#ff3d8b]">*</span>
             </label>
             <div className="flex gap-2">
               <div className="flex items-center justify-center px-3 sm:px-4 py-3 sm:py-3.5 bg-[#111521] text-white font-bold rounded-xl border border-[#1f2536] text-xs sm:text-sm shrink-0">
@@ -180,7 +213,7 @@ export default function StrategyCall() {
               <input
                 type="tel"
                 value={displayPhone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => handlePhoneChange(e.target.value)}
                 inputMode="numeric"
                 placeholder="Numéro local"
                 className={`flex-1 ${inputClass}`}
@@ -213,11 +246,17 @@ export default function StrategyCall() {
               Prêt à commencer
             </h1>
 
-            {/* Message d'erreur */}
+            {/* Message d'erreur foncé, opaque et très visible */}
             {errorMessage && (
-              <div className="bg-red-500/15 border border-red-500/40 text-red-100 rounded-xl p-3.5 mb-6 flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-left shadow-lg">
-                <AlertTriangle size={18} className="shrink-0 text-red-400" />
-                <span>{errorMessage}</span>
+              <div className="bg-[#180507] border-2 border-[#ef4444] text-white rounded-2xl p-4 mb-6 flex items-center gap-3.5 text-xs sm:text-sm font-bold text-left shadow-[0_10px_30px_rgba(239,68,68,0.35)] animate-[toastIn_0.2s_ease-out]">
+                <div className="w-9 h-9 rounded-xl bg-[#ef4444]/20 border border-[#ef4444]/40 flex items-center justify-center shrink-0">
+                  <AlertTriangle size={20} className="text-[#f87171]" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-white font-bold leading-snug">
+                    {errorMessage}
+                  </p>
+                </div>
               </div>
             )}
 
@@ -295,8 +334,15 @@ export default function StrategyCall() {
               </div>
             </div>
 
-            <div className="mt-8 sm:mt-10">
-              <Button to="/">Retourner à l'accueil</Button>
+            <div className="bg-[rgb(0,107,179)]/20 border border-[rgb(0,107,179)]/50 rounded-xl p-4 inline-block mx-auto w-full">
+              <span className="font-extrabold uppercase tracking-wider text-xs sm:text-sm text-blue-100 flex items-center justify-center gap-2">
+                <Phone
+                  size={17}
+                  className="text-[#38bdf8] shrink-0"
+                  strokeWidth={2.2}
+                />
+                Surveille tes messages WhatsApp
+              </span>
             </div>
           </div>
         )}
