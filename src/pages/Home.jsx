@@ -73,6 +73,15 @@ export default function Home() {
             montrer ton visage.
           </p>
 
+          {/* VSL PLAYER */}
+          <div className="card-box overflow-hidden mb-10 border-[#1f2536] shadow-2xl">
+            <VideoPlayer
+              src={CONTENT?.videos?.hero?.src || ""}
+              title="Présentation H-T Setting School"
+              priority={true}
+            />
+          </div>
+
           {/* CADRE INTRO */}
           <div className="card-box p-6 sm:p-7 mb-10 border-[#1f2536] bg-[#0d1018]/90 text-left backdrop-blur-sm">
             <p className="text-sm sm:text-base text-[#9aa3b8] leading-relaxed">
@@ -89,14 +98,6 @@ export default function Home() {
             </p>
           </div>
 
-          {/* VSL PLAYER */}
-          <div className="card-box overflow-hidden mb-10 border-[#1f2536] shadow-2xl">
-            <VideoPlayer
-              src={CONTENT?.videos?.hero?.src || ""}
-              title="Présentation H-T Setting School"
-              priority={true}
-            />
-          </div>
 
           <p className="text-lg sm:text-xl font-bold text-[#ff3d8b] mb-8">
             Regarde jusqu'au bout : cette vidéo a été faite pour toi
@@ -137,7 +138,7 @@ export default function Home() {
             </div>
 
             <div className="card-box p-4 sm:p-5 bg-[#0d1018] border-[#1f2536] text-center flex flex-col justify-center items-center">
-              <p className="text-sm sm:text-base [#9aa3b8] mb-2">
+              <p className="text-xs sm:text-sm text-[#9aa3b8] mb-2 leading-snug">
                 Tu commences à gagner pendant ta formation avec ou sans contrat.
               </p>
               <div className="text-2xl sm:text-3xl font-black text-[#eef1f8]">
