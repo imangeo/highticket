@@ -4,23 +4,26 @@ import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import StrategyCall from "./pages/StrategyCall";
 import GlobalToast from "./components/ui/GlobalToast";
+import { PageTransitionProvider } from "./components/ui/PageTransition";
 
 function App() {
   return (
     <Router>
-      {/* Notification Toast globale conservée */}
-      <GlobalToast />
+      <PageTransitionProvider>
+        {/* Notification Toast globale */}
+        <GlobalToast />
 
-      <div className="min-h-screen flex flex-col font-sans text-white bg-[#06070c]">
-        <Header />
-        <div className="flex-grow">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/appel-strategique" element={<StrategyCall />} />
-          </Routes>
+        <div className="min-h-screen flex flex-col font-sans text-white bg-[#06070c]">
+          <Header />
+          <div className="flex-grow">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/appel-strategique" element={<StrategyCall />} />
+            </Routes>
+          </div>
+          <Footer />
         </div>
-        <Footer />
-      </div>
+      </PageTransitionProvider>
     </Router>
   );
 }

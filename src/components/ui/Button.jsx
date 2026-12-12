@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { usePageTransition } from "./PageTransition";
 
 export default function Button({
   to,
@@ -12,6 +12,8 @@ export default function Button({
   disabled = false,
   ...props
 }) {
+  const { navigateWithTransition } = usePageTransition();
+
   const content = (
     <>
       <span>{children}</span>
@@ -23,14 +25,25 @@ export default function Button({
     </>
   );
 
+  // Si c'est un lien interne (avec transition fluide)
   if (to) {
     return (
-      <Link to={to} className={`btn-shine ${className}`} {...props}>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={(e) => {
+          navigateWithTransition(to);
+          if (onClick) onClick(e);
+        }}
+        className={`btn-shine cursor-pointer ${className}`}
+        {...props}
+      >
         {content}
-      </Link>
+      </button>
     );
   }
 
+  // Si c'est un lien externe
   if (href) {
     return (
       <a href={href} className={`btn-shine ${className}`} {...props}>
@@ -39,6 +52,7 @@ export default function Button({
     );
   }
 
+  // Bouton classique
   return (
     <button
       type={type}

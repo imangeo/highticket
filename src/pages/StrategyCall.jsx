@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { sendLeadToGoogle } from "../services/googleApi";
 import CountryPicker, { ALL_COUNTRIES } from "../components/ui/CountryPicker";
 import {
@@ -10,12 +10,25 @@ import {
   formatPhoneAsYouType,
   enforceCountryMaxPhoneDigits,
 } from "../utils/sanitize";
-import { AlertTriangle, CheckCircle2, ShieldCheck, Lock, Phone  } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ShieldCheck, Lock } from "lucide-react";
 import { fireConfetti } from "../utils/confetti";
 import WizardSteps from "../components/ui/WizardSteps";
 import VideoPlayer from "../components/ui/VideoPlayer";
 import { CONTENT } from "../config/content";
-import Button from "../components/ui/Button";
+
+// Véritable SVG officiel WhatsApp
+function WhatsAppIcon({ className = "w-6 h-6" }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.05 20.16C10.57 20.16 9.12 19.77 7.85 19.02L7.55 18.84L4.43 19.66L5.26 16.62L5.06 16.31C4.24 15.01 3.8 13.48 3.8 11.91C3.8 7.37 7.5 3.67 12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.16 12.05 20.16ZM16.57 14.33C16.32 14.2 15.1 13.6 14.87 13.52C14.64 13.43 14.48 13.39 14.31 13.64C14.15 13.88 13.68 14.44 13.53 14.61C13.39 14.77 13.25 14.8 13 14.67C12.75 14.55 11.96 14.29 11.02 13.45C10.29 12.8 9.79 12 9.65 11.75C9.51 11.5 9.63 11.37 9.76 11.24C9.87 11.13 10.01 10.95 10.14 10.8C10.27 10.65 10.31 10.55 10.4 10.37C10.48 10.18 10.44 10.03 10.38 9.91C10.31 9.79 9.83 8.6 9.63 8.11C9.43 7.63 9.23 7.7 9.08 7.69C8.94 7.68 8.78 7.68 8.61 7.68C8.45 7.68 8.18 7.74 7.96 7.99C7.73 8.23 7.1 8.82 7.1 10.03C7.1 11.24 7.98 12.4 8.11 12.57C8.23 12.73 9.85 15.22 12.33 16.29C12.92 16.55 13.38 16.7 13.73 16.81C14.32 17 14.86 16.97 15.29 16.91C15.77 16.84 16.76 16.31 16.97 15.73C17.17 15.16 17.17 14.67 17.11 14.56C17.05 14.46 16.9 14.4 16.57 14.33Z" />
+    </svg>
+  );
+}
 
 export default function StrategyCall() {
   const [index, setIndex] = useState(0);
@@ -32,21 +45,48 @@ export default function StrategyCall() {
 
   const [status, setStatus] = useState("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [errorField, setErrorField] = useState(""); // "name" | "age" | "email" | "phone" | ""
+  const [shakeKey, setShakeKey] = useState(0);
+  const errorRef = useRef(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
 
-  // Gestion fluide de la saisie et de la suppression du numéro
+  // Déclencher une erreur avec vibration haptique + secousse visuelle
+  const triggerError = (message, fieldName) => {
+    setErrorMessage(message);
+    setErrorField(fieldName);
+    setShakeKey((prev) => prev + 1);
+
+    // Vibration haptique sur smartphone
+    if (typeof navigator !== "undefined" && navigator?.vibrate) {
+      try {
+        navigator.vibrate([60, 40, 60]);
+      } catch (e) {
+        // Ignorer si non supporté
+      }
+    }
+
+    // Scroll immédiat vers le haut
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const clearFieldError = (fieldName) => {
+    if (errorField === fieldName) {
+      setErrorField("");
+      setErrorMessage("");
+    }
+  };
+
   const handlePhoneChange = (rawValue) => {
-    // Si l'utilisateur a tout effacé
+    clearFieldError("phone");
     if (!rawValue || rawValue.trim() === "") {
       setPhone("");
       setDisplayPhone("");
       return;
     }
 
-    // On extrait uniquement les chiffres
     const digitsOnly = rawValue.replace(/\D/g, "");
     if (!digitsOnly) {
       setPhone("");
@@ -63,9 +103,9 @@ export default function StrategyCall() {
     setDisplayPhone(formatPhoneAsYouType(capped, country.code, country.dial));
   };
 
-  // Re-formater si on change de pays
   const handleCountrySelect = (newCountry) => {
     setCountry(newCountry);
+    clearFieldError("phone");
     if (phone) {
       const capped = enforceCountryMaxPhoneDigits(
         phone,
@@ -83,20 +123,26 @@ export default function StrategyCall() {
 
   const handleIndexChange = (nextIndex, direction) => {
     setErrorMessage("");
+    setErrorField("");
+
     if (direction === 1) {
       if (index === 0) {
         if (!isValidName(name)) {
-          setErrorMessage("Entre un prénom et un nom valides.");
+          triggerError("Entre un prénom et un nom valides.", "name");
           return;
         }
-        if (!age || Number(age) < 16) {
-          setErrorMessage("Tu dois avoir au moins 16 ans.");
+        if (!age || age.trim() === "") {
+          triggerError("Veuillez entrer votre âge.", "age");
+          return;
+        }
+        if (Number(age) < 16) {
+          triggerError("Tu dois avoir au moins 16 ans.", "age");
           return;
         }
       }
       if (index === 1) {
         if (!isValidEmail(email)) {
-          setErrorMessage("Entre une adresse email valide.");
+          triggerError("Entre une adresse email valide.", "email");
           return;
         }
       }
@@ -106,11 +152,14 @@ export default function StrategyCall() {
 
   const handleComplete = async () => {
     setErrorMessage("");
+    setErrorField("");
+
     const check = validatePhoneForCountry(phone, country.code, country.dial);
     if (!check.valid) {
-      setErrorMessage(check.message || "Numéro WhatsApp invalide.");
+      triggerError(check.message || "Numéro WhatsApp invalide.", "phone");
       return;
     }
+
     setStatus("loading");
     const result = await sendLeadToGoogle({
       name: name.trim(),
@@ -118,6 +167,7 @@ export default function StrategyCall() {
       age: String(age),
       whatsapp: check.e164,
     });
+
     if (result.success) {
       setStatus("success");
       setDone(true);
@@ -125,42 +175,60 @@ export default function StrategyCall() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       setStatus("error");
-      setErrorMessage(result.message || "Erreur d'envoi. Réessaie.");
+      triggerError(result.message || "Erreur d'envoi. Réessaie.", "");
     }
   };
 
-  const inputClass =
-    "w-full bg-[#111521] border border-[#1f2536] rounded-xl px-4 py-3 sm:py-3.5 font-semibold text-sm sm:text-base text-white placeholder:text-[#6b7590] outline-none focus:border-[#22d3ee] focus:ring-1 focus:ring-[#22d3ee]/30 transition-all shadow-inner";
+  const baseInputClass =
+    "w-full bg-[#111521] border rounded-xl px-3.5 py-2.5 sm:py-3 font-semibold text-sm sm:text-base text-white placeholder:text-[#6b7590] outline-none transition-all shadow-none";
+
+  const getInputClass = (fieldName) => {
+    const hasError = errorField === fieldName;
+    return `${baseInputClass} ${
+      hasError
+        ? "border-[#ef4444] bg-[#1a0c0f] text-white ring-2 ring-[#ef4444]/40 animate-[shake_0.4s_ease-in-out]"
+        : "border-[#1f2536] focus:border-[#22d3ee] focus:ring-1 focus:ring-[#22d3ee]/30"
+    }`;
+  };
 
   const stepsData = [
     {
       id: "identity",
       label: "Identité",
       content: (
-        <div className="space-y-4 sm:space-y-5 pt-1">
-          <div className="flex flex-col gap-2 text-left">
-            <label className="text-xs font-bold uppercase tracking-wider text-[#d3daea]">
+        <div className="space-y-3.5 sm:space-y-4">
+          <div className="flex flex-col gap-1.5 text-left">
+            <label className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#d3daea]">
               Prénom & Nom <span className="text-[#ff3d8b]">*</span>
             </label>
             <input
+              key={`name-${shakeKey}`}
               type="text"
               value={name}
-              onChange={(e) => setName(sanitizeName(e.target.value))}
+              onChange={(e) => {
+                clearFieldError("name");
+                setName(sanitizeName(e.target.value));
+              }}
               placeholder="Ex: Jean Dupont"
-              className={inputClass}
+              className={getInputClass("name")}
+              autoFocus
             />
           </div>
-          <div className="flex flex-col gap-2 text-left">
-            <label className="text-xs font-bold uppercase tracking-wider text-[#d3daea]">
+          <div className="flex flex-col gap-1.5 text-left">
+            <label className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#d3daea]">
               Âge <span className="text-[#ff3d8b]">*</span>
             </label>
             <input
+              key={`age-${shakeKey}`}
               type="text"
               inputMode="numeric"
               value={age}
-              onChange={(e) => setAge(sanitizeAge(e.target.value))}
-              placeholder="Ex: 22"
-              className={inputClass}
+              onChange={(e) => {
+                clearFieldError("age");
+                setAge(sanitizeAge(e.target.value));
+              }}
+              placeholder="Ex: 20"
+              className={getInputClass("age")}
             />
           </div>
         </div>
@@ -170,17 +238,22 @@ export default function StrategyCall() {
       id: "email",
       label: "Contact",
       content: (
-        <div className="space-y-4 pt-1 h-full flex flex-col justify-center">
-          <div className="flex flex-col gap-2 text-left">
-            <label className="text-xs font-bold uppercase tracking-wider text-[#d3daea]">
+        <div className="space-y-3.5">
+          <div className="flex flex-col gap-1.5 text-left">
+            <label className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#d3daea]">
               Adresse email <span className="text-[#ff3d8b]">*</span>
             </label>
             <input
+              key={`email-${shakeKey}`}
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                clearFieldError("email");
+                setEmail(e.target.value);
+              }}
               placeholder="ton@email.com"
-              className={inputClass}
+              className={getInputClass("email")}
+              autoFocus
             />
             <p className="text-[11px] font-medium text-[#9aa3b8] mt-1 flex items-center gap-1.5">
               <Lock size={12} className="text-[#22d3ee] shrink-0" />
@@ -194,29 +267,31 @@ export default function StrategyCall() {
       id: "whatsapp",
       label: "WhatsApp",
       content: (
-        <div className="space-y-4 sm:space-y-5 pt-1">
-          <div className="flex flex-col gap-2 text-left">
-            <label className="text-xs font-bold uppercase tracking-wider text-[#d3daea]">
+        <div className="space-y-3.5 sm:space-y-4">
+          <div className="flex flex-col gap-1.5 text-left">
+            <label className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#d3daea]">
               Pays <span className="text-[#ff3d8b]">*</span>
             </label>
             <CountryPicker selected={country} onSelect={handleCountrySelect} />
           </div>
-          <div className="flex flex-col gap-2 text-left">
-            <label className="text-xs font-bold uppercase tracking-wider text-[#d3daea]">
+          <div className="flex flex-col gap-1.5 text-left">
+            <label className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#d3daea]">
               Numéro WhatsApp (Uniquement Whatsapp){" "}
               <span className="text-[#ff3d8b]">*</span>
             </label>
             <div className="flex gap-2">
-              <div className="flex items-center justify-center px-3 sm:px-4 py-3 sm:py-3.5 bg-[#111521] text-white font-bold rounded-xl border border-[#1f2536] text-xs sm:text-sm shrink-0">
+              <div className="flex items-center justify-center px-3 py-2.5 sm:py-3 bg-[#111521] text-white font-bold rounded-xl border border-[#1f2536] text-xs sm:text-sm shrink-0">
                 {country.dial}
               </div>
               <input
+                key={`phone-${shakeKey}`}
                 type="tel"
                 value={displayPhone}
                 onChange={(e) => handlePhoneChange(e.target.value)}
                 inputMode="numeric"
                 placeholder="Numéro local"
-                className={`flex-1 ${inputClass}`}
+                className={`flex-1 ${getInputClass("phone")}`}
+                autoFocus
               />
             </div>
           </div>
@@ -226,31 +301,30 @@ export default function StrategyCall() {
   ];
 
   return (
-    <main className="w-full min-h-[90vh] bg-[#06070c] text-white px-4 py-12 sm:py-20 relative overflow-hidden flex items-center justify-center">
-      {/* Lueurs d'ambiance en arrière-plan */}
-      <div className="absolute top-1/4 -left-24 sm:-left-36 w-72 sm:w-96 h-72 sm:h-96 bg-[#ff3d8b]/15 rounded-full blur-[110px] pointer-events-none" />
-      <div className="absolute top-1/3 -right-24 sm:-right-36 w-72 sm:w-96 h-72 sm:h-96 bg-[rgb(0,107,179)]/20 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="w-full max-w-3xl mx-auto text-center relative z-10">
+    <main className="w-full min-h-[85vh] bg-[#06070c] text-white px-3 sm:px-4 py-8 sm:py-12 flex items-center justify-center">
+      <div className="w-full max-w-[420px] mx-auto text-center">
         {status !== "success" ? (
-          <div className="w-full max-w-lg mx-auto animate-[toastIn_0.35s_ease-out]">
+          <div className="w-full">
             {/* Badge ÉTAPE FINALE */}
-            <div className="inline-block mb-3.5">
-              <span className="bg-white text-black font-black text-[11px] sm:text-xs uppercase tracking-widest px-4 py-1.5 rounded-full border border-black/20 shadow-md">
+            <div className="inline-block mb-2.5 sm:mb-3">
+              <span className="bg-white text-black font-black text-[10px] sm:text-[11px] uppercase tracking-widest px-3.5 py-1.5 rounded-full border border-black/20">
                 Étape finale
               </span>
             </div>
 
             {/* Titre principal */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight leading-tight mb-6 sm:mb-8 text-white drop-shadow-md">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight leading-tight mb-4 text-white">
               Prêt à commencer
             </h1>
 
-            {/* Message d'erreur foncé, opaque et très visible */}
+            {/* Toast d'erreur sombre, net, sans halo de couleur */}
             {errorMessage && (
-              <div className="bg-[#180507] border-2 border-[#ef4444] text-white rounded-2xl p-4 mb-6 flex items-center gap-3.5 text-xs sm:text-sm font-bold text-left shadow-[0_10px_30px_rgba(239,68,68,0.35)] animate-[toastIn_0.2s_ease-out]">
-                <div className="w-9 h-9 rounded-xl bg-[#ef4444]/20 border border-[#ef4444]/40 flex items-center justify-center shrink-0">
-                  <AlertTriangle size={20} className="text-[#f87171]" />
+              <div
+                ref={errorRef}
+                className="bg-[#180507] border border-[#ef4444] text-white rounded-xl p-3 mb-3.5 flex items-center gap-3 text-xs sm:text-sm font-bold text-left shadow-lg shadow-black/40"
+              >
+                <div className="w-7 h-7 rounded-lg bg-[#ef4444]/20 border border-[#ef4444]/40 flex items-center justify-center shrink-0">
+                  <AlertTriangle size={16} className="text-[#f87171]" />
                 </div>
                 <div className="flex-1">
                   <p className="text-white font-bold leading-snug">
@@ -260,42 +334,40 @@ export default function StrategyCall() {
               </div>
             )}
 
-            {/* Form Card Conteneur */}
-            <div className="bg-[#0d1018]/90 border border-[#1f2536] rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-[0_16px_50px_rgba(0,0,0,0.6)] backdrop-blur-xl">
-              <WizardSteps
-                steps={stepsData}
-                index={index}
-                onIndexChange={handleIndexChange}
-                onComplete={handleComplete}
-                complete={done}
-                isLoading={status === "loading"}
-                nextLabel="Suivant"
-                backLabel="Retour"
-                finishLabel="Envoyer"
-              />
-            </div>
+            {/* Wizard Formulaire */}
+            <WizardSteps
+              steps={stepsData}
+              index={index}
+              onIndexChange={handleIndexChange}
+              onComplete={handleComplete}
+              complete={done}
+              isLoading={status === "loading"}
+              nextLabel="Suivant"
+              backLabel="Retour"
+              finishLabel="Envoyer"
+            />
 
-            {/* Badge de réassurance sous le formulaire */}
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#9aa3b8]">
-              <span className="bg-[#0d1018] border border-[#1f2536] px-4 py-2 rounded-full inline-flex items-center gap-1.5 shadow-sm">
-                <ShieldCheck size={14} className="text-[#22c55e]" />
+            {/* Réassurance sous le formulaire */}
+            <div className="mt-4 sm:mt-5 flex items-center justify-center text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#9aa3b8]">
+              <span className="bg-[#0d1018] border border-[#1f2536] px-3.5 py-1.5 rounded-full inline-flex items-center gap-1.5">
+                <ShieldCheck size={13} className="text-[#22c55e]" />
                 Places limitées · 100% Sans engagement
               </span>
             </div>
           </div>
         ) : (
-          <div className="animate-[toastIn_0.5s_ease-out] w-full max-w-2xl mx-auto px-2">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight leading-tight mb-2 text-white drop-shadow-lg">
+          <div className="w-full max-w-lg mx-auto px-2">
+            <h1 className="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-tight mb-2 text-white">
               C'est enregistré !
             </h1>
 
-            <p className="text-lg sm:text-xl md:text-2xl font-bold uppercase tracking-tight text-[#22d3ee] mb-8 drop-shadow-md">
+            <p className="text-base sm:text-xl font-bold uppercase tracking-tight text-[#22d3ee] mb-6">
               Bravo de passer à l'action !
             </p>
 
-            {/* Vidéo explicative avec le VideoPlayer complet */}
+            {/* Vidéo explicative */}
             {CONTENT.videos.strategy?.src && (
-              <div className="w-full max-w-xl mx-auto mb-8 shadow-2xl">
+              <div className="w-full max-w-lg mx-auto mb-6">
                 <VideoPlayer
                   src={CONTENT.videos.strategy?.src || ""}
                   title={CONTENT.videos.strategy?.title || "Vidéo explicative"}
@@ -305,44 +377,42 @@ export default function StrategyCall() {
             )}
 
             {/* Card récapitulative */}
-            <div className="bg-[#0d1018] border border-[#1f2536] rounded-2xl sm:rounded-3xl p-6 sm:p-10 text-center space-y-6 max-w-lg mx-auto shadow-2xl">
-              <div className="w-16 h-16 mx-auto rounded-full bg-[#22c55e]/15 border border-[#22c55e]/40 flex items-center justify-center shadow-inner">
+            <div className="bg-[#0d1018] border border-[#1f2536] rounded-2xl p-5 sm:p-7 text-center space-y-4 max-w-md mx-auto">
+              <div className="w-12 h-12 mx-auto rounded-full bg-[#22c55e]/15 border border-[#22c55e]/40 flex items-center justify-center">
                 <CheckCircle2
-                  size={36}
+                  size={28}
                   strokeWidth={2.5}
                   className="text-[#22c55e]"
                 />
               </div>
 
-              <div className="space-y-3">
-                <p className="font-medium text-base sm:text-lg text-[#d3daea] leading-relaxed">
+              <div className="space-y-2">
+                <p className="font-medium text-sm sm:text-base text-[#d3daea] leading-relaxed">
                   Merci{" "}
                   <span className="font-bold text-white">
                     {name.split(" ")[0] || ""}
                   </span>
                   , j'ai bien reçu tes informations.
                 </p>
-                <p className="font-bold text-base sm:text-lg text-white uppercase tracking-tight bg-[#111521] border border-[#1f2536] p-4 rounded-xl leading-snug">
+                <p className="font-bold text-sm sm:text-base text-white uppercase tracking-tight bg-[#111521] border border-[#1f2536] p-3 rounded-xl leading-snug">
                   Je te contacte dès que possible.
                 </p>
               </div>
 
-              <div className="bg-[rgb(0,107,179)]/20 border border-[rgb(0,107,179)]/50 rounded-xl p-4 inline-block mx-auto w-full">
-                <span className="font-extrabold uppercase tracking-wider text-xs sm:text-sm text-blue-100 block">
-                  📲 Surveille tes messages WhatsApp
-                </span>
+              {/* Bloc WhatsApp officiel haute visibilité */}
+              <div className="bg-[#0b1610] border border-[#25D366]/40 rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5 text-left">
+                <div className="w-11 h-11 rounded-xl bg-[#25D366]/15 border border-[#25D366]/30 flex items-center justify-center shrink-0">
+                  <WhatsAppIcon className="w-6 h-6 text-[#25D366]" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-[#25D366]">
+                    Prochaine étape importante
+                  </p>
+                  <p className="text-xs sm:text-sm font-bold text-white tracking-tight leading-snug">
+                    Surveille tes messages WhatsApp
+                  </p>
+                </div>
               </div>
-            </div>
-
-            <div className="bg-[rgb(0,107,179)]/20 border border-[rgb(0,107,179)]/50 rounded-xl p-4 inline-block mx-auto w-full">
-              <span className="font-extrabold uppercase tracking-wider text-xs sm:text-sm text-blue-100 flex items-center justify-center gap-2">
-                <Phone
-                  size={17}
-                  className="text-[#38bdf8] shrink-0"
-                  strokeWidth={2.2}
-                />
-                Surveille tes messages WhatsApp
-              </span>
             </div>
           </div>
         )}

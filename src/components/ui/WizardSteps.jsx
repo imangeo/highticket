@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Loader2 } from "lucide-react";
+import { Loader2, Check } from "lucide-react";
 
-const EASE = [0.23, 1, 0.32, 1];
 const EXIT_EASE = [0.4, 0, 1, 1];
 const RAIL = { type: "spring", stiffness: 520, damping: 40, mass: 0.5 };
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 };
+const CROSSFADE = { type: "spring", stiffness: 280, damping: 32, mass: 0.8 };
 
 function clampIndex(value, total) {
   if (total < 1) return 0;
@@ -81,7 +80,6 @@ export default function WizardSteps({
   onComplete,
   complete = false,
   isLoading = false,
-  height = 340,
   backLabel = "Retour",
   nextLabel = "Suivant",
   finishLabel = "Envoyer",
@@ -125,15 +123,15 @@ export default function WizardSteps({
 
   const variants = useMemo(
     () => ({
-      enter: (d) => (reduced ? { opacity: 0 } : { opacity: 0, x: d * 22 }),
+      enter: (d) => (reduced ? { opacity: 0 } : { opacity: 0, x: d * 18 }),
       center: reduced ? { opacity: 1 } : { opacity: 1, x: 0 },
       exit: (d) =>
         reduced
           ? { opacity: 0, transition: { duration: 0 } }
           : {
               opacity: 0,
-              x: d * -22,
-              transition: { duration: 0.14, ease: EXIT_EASE },
+              x: d * -18,
+              transition: { duration: 0.12, ease: EXIT_EASE },
             },
     }),
     [reduced],
@@ -144,58 +142,40 @@ export default function WizardSteps({
   if (!step) return null;
 
   return (
-    <div className={`w-full ${className}`}>
-      {/* 1. Labels des étapes (Texte BLANC) */}
-      <span
+    <div className={`w-full flex flex-col ${className}`}>
+      {/* 1. Label de l'étape courante (Mat et net) */}
+      <div
         aria-hidden
-        className="mb-2 grid select-none text-[13px] font-black uppercase tracking-widest text-white text-center"
+        className="mb-2 text-center text-xs sm:text-[13px] font-black uppercase tracking-wider text-white select-none"
       >
-        {steps.map((s, i) => (
-          <motion.span
-            key={s.id}
-            className="col-start-1 row-start-1 truncate"
-            initial={false}
-            animate={{ opacity: i === at ? 1 : 0 }}
-            transition={reduced ? { duration: 0 } : CROSSFADE}
-          >
-            {s.label}
-          </motion.span>
-        ))}
-      </span>
+        {steps[at]?.label}
+      </div>
 
-      {/* 2. Barre de progression Dark Mode */}
-      <ol ref={listRef} className="mb-6 flex list-none items-center gap-2 p-0">
+      {/* 2. Barre d'étapes (1, 2, 3) 100% mat sans ombre ni glow */}
+      <ol
+        ref={listRef}
+        className="mb-4 sm:mb-5 flex list-none items-center gap-2 p-0 select-none"
+      >
         {steps.map((s, i) => {
           const done = complete || i < at;
           const here = !complete && i === at;
 
           const tile = (
-            <motion.span
-              className={`grid size-8 place-items-center rounded-full border text-[12px] font-black tabular-nums transition-colors duration-150 ${
+            <span
+              className={`grid size-7 sm:size-8 place-items-center rounded-full border text-[11px] sm:text-xs font-black tabular-nums transition-colors duration-150 ${
                 done
-                  ? "bg-[#006bb3] border-[#006bb3] text-white shadow-md"
+                  ? "bg-[#22c55e] border-[#22c55e] text-black"
                   : here
-                    ? "bg-white border-white text-black shadow-lg shadow-white/20"
-                    : "bg-white/5 border-white/20 text-white/40"
+                    ? "bg-white border-white text-black"
+                    : "bg-[#111521] border-[#1f2536] text-[#6b7590]"
               }`}
-              initial={false}
-              animate={{ scale: here ? 1 : 0.92 }}
-              transition={reduced ? { duration: 0 } : RAIL}
             >
               {done ? (
-                <svg width="14" height="14" viewBox="0 0 256 256" fill="none">
-                  <polyline
-                    points="216 72 104 184 48 128"
-                    stroke="currentColor"
-                    strokeWidth="24"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <Check size={14} strokeWidth={3} className="text-black" />
               ) : (
                 i + 1
               )}
-            </motion.span>
+            </span>
           );
 
           return (
@@ -212,7 +192,7 @@ export default function WizardSteps({
                     intent.current = "list";
                     goTo(i);
                   }}
-                  className="rounded-full outline-none focus-visible:ring-2 ring-white/50"
+                  className="rounded-full outline-none cursor-pointer"
                 >
                   {tile}
                 </button>
@@ -220,11 +200,11 @@ export default function WizardSteps({
                 <span>{tile}</span>
               )}
 
-              {/* Ligne de connexion entre les puces */}
+              {/* Ligne de liaison mate */}
               {i < total - 1 && (
-                <span className="relative h-[2px] flex-1 overflow-hidden rounded-full bg-white/10">
+                <span className="relative h-[2px] flex-1 overflow-hidden rounded-full bg-[#1f2536]">
                   <motion.span
-                    className="absolute inset-0 origin-left bg-[#006bb3]"
+                    className="absolute inset-0 origin-left bg-[#22c55e]"
                     initial={false}
                     animate={{ scaleX: complete || i < at ? 1 : 0 }}
                     transition={reduced ? { duration: 0 } : RAIL}
@@ -236,29 +216,28 @@ export default function WizardSteps({
         })}
       </ol>
 
-      {/* 3. Panneau de contenu de l'étape (Verre fumé) */}
+      {/* 3. Conteneur dynamique (pas de hauteur fixe ni scrollbar interne) */}
       <div
         ref={viewportRef}
-        style={{ height }}
-        className="relative overflow-hidden rounded-2xl border border-white/20 bg-black/40 backdrop-blur-xl shadow-2xl outline-none transition-all duration-300"
+        className="relative w-full rounded-2xl border border-[#1f2536] bg-[#0d1018] p-4 sm:p-5 outline-none min-h-[170px] flex flex-col justify-center"
       >
-        <AnimatePresence initial={false} custom={direction}>
+        <AnimatePresence mode="wait" initial={false} custom={direction}>
           <motion.div
             key={complete ? "__complete" : step.id}
             custom={direction}
             variants={variants}
-            initial="enter"
+            initial={false}
             animate="center"
             exit="exit"
             transition={panelTransition}
-            className="absolute inset-0 overflow-y-auto p-5 sm:p-6 scrollbar-hide"
+            className="w-full"
           >
             {complete ? (
-              <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
-                <p className="text-xl font-black uppercase text-white">
+              <div className="flex flex-col items-center justify-center gap-2 text-center py-4">
+                <p className="text-lg font-black uppercase text-white">
                   {completeLabel}
                 </p>
-                <p className="text-sm font-medium text-white/70">
+                <p className="text-xs font-medium text-white/70">
                   {completeHint}
                 </p>
               </div>
@@ -269,49 +248,39 @@ export default function WizardSteps({
         </AnimatePresence>
       </div>
 
-      {/* 4. Boutons d'action en bas */}
-      <div className="mt-6 flex items-center justify-between gap-3 h-[52px]">
-        <AnimatePresence initial={false}>
-          {!isFirst && !complete && (
-            <motion.button
-              key="back"
-              type="button"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => {
-                intent.current = "panel";
-                back();
-              }}
-              className="px-6 py-0 h-full rounded-full border border-white/20 bg-white/5 text-white font-bold text-[14px] hover:bg-white/10 transition-colors"
-            >
-              {backLabel}
-            </motion.button>
-          )}
-        </AnimatePresence>
+      {/* 4. Boutons d'action */}
+      <div className="mt-4 sm:mt-5 flex items-center justify-between gap-2.5 h-[46px] sm:h-[48px]">
+        {!isFirst && !complete && (
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={() => {
+              intent.current = "panel";
+              back();
+            }}
+            className="px-4 sm:px-5 h-full rounded-xl border border-[#1f2536] bg-[#111521] hover:bg-[#1a2030] text-xs font-bold uppercase tracking-wider text-[#d3daea] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+          >
+            {backLabel}
+          </button>
+        )}
 
-        <AnimatePresence initial={false}>
-          {!complete && (
-            <motion.button
-              key="advance"
-              type="button"
-              disabled={isLoading}
-              onClick={() => {
-                if (!isLast) intent.current = "panel";
-                next();
-              }}
-              className="btn-shine !py-0 h-full ml-auto min-w-[140px] flex items-center justify-center"
-            >
-              {isLoading ? (
-                <Loader2 size={20} className="animate-spin text-white" />
-              ) : (
-                <span className="flex items-center gap-2">
-                  {isLast ? finishLabel : nextLabel}
-                </span>
-              )}
-            </motion.button>
-          )}
-        </AnimatePresence>
+        {!complete && (
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={() => {
+              if (!isLast) intent.current = "panel";
+              next();
+            }}
+            className="btn-shine !py-0 h-full ml-auto min-w-[130px] sm:min-w-[140px] flex items-center justify-center text-xs sm:text-sm font-extrabold uppercase tracking-wide cursor-pointer disabled:opacity-60"
+          >
+            {isLoading ? (
+              <Loader2 size={18} className="animate-spin text-white" />
+            ) : (
+              <span>{isLast ? finishLabel : nextLabel}</span>
+            )}
+          </button>
+        )}
       </div>
     </div>
   );
