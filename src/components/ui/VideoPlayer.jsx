@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Play, Loader2, RotateCcw, PlayCircle } from "lucide-react";
+import { Play, Loader2, RotateCcw, PlayCircle, Maximize } from "lucide-react";
 
 export default function VideoPlayer({
   src = "",
@@ -39,7 +39,7 @@ export default function VideoPlayer({
     return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
   };
 
-  // 1. Vérification à l'ouverture si une progression précédente existe
+  // 1. Vérification au montage si une progression précédente existe
   useEffect(() => {
     if (!videoSrc) return;
     const saved = localStorage.getItem(storageKey);
@@ -191,13 +191,36 @@ export default function VideoPlayer({
     setPlaybackSpeed(nextSpeed);
   };
 
+  // Gestion robuste du Plein Écran (Safari iOS + Android + Desktop)
   const toggleFullScreen = (e) => {
     e.stopPropagation();
-    if (!containerRef.current) return;
-    if (!document.fullscreenElement) {
-      containerRef.current.requestFullscreen().catch(() => {});
+    const video = videoRef.current;
+    const container = containerRef.current;
+    if (!video) return;
+
+    // 1. Safari iOS (iPhone / iPad) - Requiert l'API native vidéo
+    if (video.webkitEnterFullscreen && !document.fullscreenElement) {
+      video.webkitEnterFullscreen();
+      return;
+    }
+
+    // 2. Navigateurs standards (PC, Mac, Android)
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      if (container?.requestFullscreen) {
+        container.requestFullscreen().catch(() => {
+          if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+        });
+      } else if (container?.webkitRequestFullscreen) {
+        container.webkitRequestFullscreen();
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+      }
     } else {
-      document.exitFullscreen().catch(() => {});
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
     }
   };
 
@@ -226,6 +249,7 @@ export default function VideoPlayer({
         src={videoSrc}
         poster={autoPoster}
         playsInline
+        webkit-playsinline="true"
         preload={priority ? "auto" : "metadata"}
         controlsList="nodownload noplaybackrate nofullscreen"
         disablePictureInPicture
@@ -238,45 +262,45 @@ export default function VideoPlayer({
       {/* CHARGEMENT EN COURS */}
       {isLoading && (
         <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-20 pointer-events-none">
-          <Loader2 className="animate-spin text-white" size={36} />
+          <Loader2 className="animate-spin text-[#38bdf8]" size={36} />
         </div>
       )}
 
-      {/* MODALE DESIGNÉE DE REPRISE DE LA VIDÉO */}
+      {/* MODALE DESIGNÉE DE REPRISE DE LA VIDÉO (Centrée & Stable) */}
       {showResumePrompt && (
         <div
-          className="absolute inset-0 bg-black/85 backdrop-blur-md z-30 flex items-center justify-center p-4"
+          className="absolute inset-0 bg-black/85 backdrop-blur-md z-40 flex items-center justify-center p-3 sm:p-4 pointer-events-auto"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="bg-[#0b0e14] border border-[#1f2536] p-5 sm:p-7 max-w-[340px] sm:max-w-sm w-full text-center shadow-[0_20px_50px_rgba(0,0,0,0.85)] rounded-2xl animate-[toastIn_0.2s_ease-out]">
-            <p className="text-white font-extrabold text-sm sm:text-base mb-1 uppercase tracking-wider">
+          <div className="bg-[#0b0e14] border border-[#1f2536] p-4 sm:p-6 w-[92%] max-w-[310px] sm:max-w-[340px] text-center shadow-[0_10px_40px_rgba(0,0,0,0.9)] rounded-2xl transition-all">
+            <p className="text-white font-extrabold text-xs sm:text-sm mb-1 uppercase tracking-wider">
               Reprendre la vidéo ?
             </p>
-            <p className="text-[#9aa3b8] text-xs sm:text-sm mb-5">
+            <p className="text-[#9aa3b8] text-[11px] sm:text-xs mb-4">
               Tu t'étais arrêté à{" "}
               <span className="text-[#38bdf8] font-mono font-bold bg-[#38bdf8]/10 px-1.5 py-0.5 rounded border border-[#38bdf8]/20">
                 {formatTime(savedResumeTime)}
               </span>
             </p>
 
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-2">
               {/* Bouton Principal - Style CTA Shine */}
               <button
                 type="button"
                 onClick={handleResumePlayback}
-                className="btn-shine w-full py-3 px-4 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 rounded-xl transition-all cursor-pointer active:scale-[0.98]"
+                className="btn-shine w-full py-2.5 sm:py-3 px-3 text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 rounded-xl transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap"
               >
-                <PlayCircle size={16} className="shrink-0" />
+                <PlayCircle size={15} className="shrink-0" />
                 <span>Continuer la lecture</span>
               </button>
 
-              {/* Bouton Secondaire - Style Matte Glass */}
+              {/* Bouton Secondaire - Style Matte */}
               <button
                 type="button"
                 onClick={handleRestartFromBeginning}
-                className="w-full py-2.5 sm:py-3 px-4 bg-[#121622] hover:bg-[#1a2133] text-[#9aa3b8] hover:text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border border-[#222c42] rounded-xl transition-all cursor-pointer active:scale-[0.98]"
+                className="w-full py-2 sm:py-2.5 px-3 bg-[#121622] hover:bg-[#1a2133] text-[#9aa3b8] hover:text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 border border-[#222c42] rounded-xl transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap"
               >
-                <RotateCcw size={14} className="shrink-0 opacity-80" />
+                <RotateCcw size={13} className="shrink-0 opacity-80" />
                 <span>Recommencer du début</span>
               </button>
             </div>
@@ -287,11 +311,11 @@ export default function VideoPlayer({
       {/* BOUTON PLAY CENTRÉ EN PAUSE (quand pas de popup) */}
       {!isPlaying && !showResumePrompt && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-[1px] transition-all z-10 pointer-events-none">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-black/60 border border-white/30 backdrop-blur-md flex items-center justify-center text-white shadow-[0_8px_30px_rgba(0,0,0,0.8)] transform group-hover:scale-105 transition-all">
+          <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-black/60 border border-white/30 backdrop-blur-md flex items-center justify-center text-white shadow-[0_8px_30px_rgba(0,0,0,0.8)] transform group-hover:scale-105 transition-all">
             <Play
-              size={28}
+              size={24}
               fill="white"
-              className="ml-1 text-white drop-shadow-md"
+              className="ml-1 text-white drop-shadow-md sm:scale-125"
             />
           </div>
         </div>
@@ -299,13 +323,13 @@ export default function VideoPlayer({
 
       {/* CONTRÔLES BAS DROITE : VITESSE + PLEIN ÉCRAN */}
       <div
-        className="absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 flex items-center gap-2 z-20"
+        className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 flex items-center gap-1.5 sm:gap-2 z-20"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={changeSpeed}
-          className="px-2 py-0.5 rounded-lg text-[11px] font-mono font-bold text-white bg-black/70 hover:bg-black border border-white/25 transition-all shadow-sm"
+          className="px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold text-white bg-black/70 hover:bg-black border border-white/25 transition-all shadow-sm"
           title="Modifier la vitesse"
         >
           {playbackSpeed}x
@@ -314,21 +338,11 @@ export default function VideoPlayer({
         <button
           type="button"
           onClick={toggleFullScreen}
-          className="p-1 text-white/90 hover:text-white transition-colors drop-shadow-md"
+          className="w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-black/70 hover:bg-black border border-white/25 text-white flex items-center justify-center transition-all cursor-pointer shadow-sm"
           aria-label="Plein écran"
         >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
-          </svg>
+          <Maximize size={13} className="sm:hidden" />
+          <Maximize size={15} className="hidden sm:block" />
         </button>
       </div>
 
