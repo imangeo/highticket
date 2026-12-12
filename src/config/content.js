@@ -27,7 +27,7 @@ export const CONTENT = {
   videos: {
     hero: {
       type: "file",
-      src: "https://y3n7dbthol.ufs.sh/f/vk3uberxdYzbbqYB0sSCzdo0WJLp5gncXRjt6eUrMT9SPGZE", // Lien Cloudinary de ta vidéo VSL compressée
+      src: "https://y3n7dbthol.ufs.sh/f/vk3uberxdYzbK5QZdnNwAWgrkqOMzTDRsodQUuBaV49n6hXC", // Lien Cloudinary de ta vidéo VSL compressée
       title: "Vidéo de présentation",
     },
     dailyOffer: {
