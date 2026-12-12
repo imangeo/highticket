@@ -159,7 +159,6 @@ export default function VideoPlayer({
   };
 
   const togglePlay = () => {
-    // Si la boîte de reprise est affichée, forcer le choix de l'utilisateur
     if (showResumePrompt) return;
 
     const video = videoRef.current;
@@ -204,8 +203,8 @@ export default function VideoPlayer({
 
   if (!videoSrc) {
     return (
-      <div className="aspect-video w-full rounded-none bg-[#0d1018] border border-[#1f2536] flex flex-col items-center justify-center p-6 text-center select-none">
-        <div className="w-16 h-16 rounded-none bg-white/10 border border-white/20 flex items-center justify-center mb-3">
+      <div className="aspect-video w-full rounded-2xl bg-[#0d1018] border border-[#1f2536] flex flex-col items-center justify-center p-6 text-center select-none">
+        <div className="w-16 h-16 rounded-full bg-white/10 border border-white/20 flex items-center justify-center mb-3">
           <Play size={26} fill="white" className="ml-1 text-white" />
         </div>
         <p className="font-bold text-xs text-white/50">{title}</p>
@@ -219,9 +218,9 @@ export default function VideoPlayer({
       onContextMenu={(e) => e.preventDefault()}
       onClick={togglePlay}
       style={{ aspectRatio }}
-      className="group relative w-full rounded-none overflow-hidden bg-black border border-[#1f2536] shadow-2xl cursor-pointer select-none"
+      className="group relative w-full rounded-2xl overflow-hidden bg-black border border-[#1f2536] shadow-2xl cursor-pointer select-none"
     >
-      {/* BALISE VIDÉO SANS TÉLÉCHARGEMENT */}
+      {/* BALISE VIDÉO */}
       <video
         ref={videoRef}
         src={videoSrc}
@@ -230,7 +229,7 @@ export default function VideoPlayer({
         preload={priority ? "auto" : "metadata"}
         controlsList="nodownload noplaybackrate nofullscreen"
         disablePictureInPicture
-        className="w-full h-full object-contain block mx-auto rounded-none"
+        className="w-full h-full object-contain block mx-auto"
         onWaiting={() => setIsLoading(true)}
         onPlaying={() => setIsLoading(false)}
         onCanPlay={() => setIsLoading(false)}
@@ -243,41 +242,42 @@ export default function VideoPlayer({
         </div>
       )}
 
-      {/* POPUP / MODALE RECTANGULAIRE DE REPRISE DE LA VIDÉO */}
+      {/* MODALE DESIGNÉE DE REPRISE DE LA VIDÉO */}
       {showResumePrompt && (
         <div
-          className="absolute inset-0 bg-black/80 backdrop-blur-sm z-30 flex items-center justify-center p-4"
+          className="absolute inset-0 bg-black/85 backdrop-blur-md z-30 flex items-center justify-center p-4"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="bg-[#0d1018] border border-[#1f2536] p-5 sm:p-7 max-w-sm w-full text-center shadow-2xl rounded-none animate-[toastIn_0.2s_ease-out]">
-            <p className="text-white font-bold text-sm sm:text-base mb-1.5 uppercase tracking-wide">
+          <div className="bg-[#0b0e14] border border-[#1f2536] p-5 sm:p-7 max-w-[340px] sm:max-w-sm w-full text-center shadow-[0_20px_50px_rgba(0,0,0,0.85)] rounded-2xl animate-[toastIn_0.2s_ease-out]">
+            <p className="text-white font-extrabold text-sm sm:text-base mb-1 uppercase tracking-wider">
               Reprendre la vidéo ?
             </p>
-            <p className="text-[#9aa3b8] text-xs sm:text-sm mb-6">
+            <p className="text-[#9aa3b8] text-xs sm:text-sm mb-5">
               Tu t'étais arrêté à{" "}
-              <span className="text-white font-mono font-bold">
+              <span className="text-[#38bdf8] font-mono font-bold bg-[#38bdf8]/10 px-1.5 py-0.5 rounded border border-[#38bdf8]/20">
                 {formatTime(savedResumeTime)}
               </span>
-              .
             </p>
 
             <div className="flex flex-col gap-2.5">
+              {/* Bouton Principal - Style CTA Shine */}
               <button
                 type="button"
                 onClick={handleResumePlayback}
-                className="w-full py-2.5 px-4 bg-[#2563eb] hover:bg-blue-600 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all rounded-none shadow-md"
+                className="btn-shine w-full py-3 px-4 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 rounded-xl transition-all cursor-pointer active:scale-[0.98]"
               >
-                <PlayCircle size={16} />
-                Continuer la lecture
+                <PlayCircle size={16} className="shrink-0" />
+                <span>Continuer la lecture</span>
               </button>
 
+              {/* Bouton Secondaire - Style Matte Glass */}
               <button
                 type="button"
                 onClick={handleRestartFromBeginning}
-                className="w-full py-2.5 px-4 bg-white/10 hover:bg-white/20 text-[#d3daea] hover:text-white font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border border-white/15 transition-all rounded-none"
+                className="w-full py-2.5 sm:py-3 px-4 bg-[#121622] hover:bg-[#1a2133] text-[#9aa3b8] hover:text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border border-[#222c42] rounded-xl transition-all cursor-pointer active:scale-[0.98]"
               >
-                <RotateCcw size={15} />
-                Recommencer du début
+                <RotateCcw size={14} className="shrink-0 opacity-80" />
+                <span>Recommencer du début</span>
               </button>
             </div>
           </div>
@@ -305,7 +305,7 @@ export default function VideoPlayer({
         <button
           type="button"
           onClick={changeSpeed}
-          className="px-2 py-0.5 rounded-none text-[11px] font-mono font-bold text-white bg-black/70 hover:bg-black border border-white/25 transition-all shadow-sm"
+          className="px-2 py-0.5 rounded-lg text-[11px] font-mono font-bold text-white bg-black/70 hover:bg-black border border-white/25 transition-all shadow-sm"
           title="Modifier la vitesse"
         >
           {playbackSpeed}x

@@ -25,7 +25,7 @@ export default function Home() {
       {/* =========================================================
           1. HERO + VSL (AVEC FOND LUMINEUX ROUGE GAUCHE & BLEU DROITE)
          ========================================================= */}
-      <section className="relative pt-12 sm:pt-20 pb-16 sm:pb-24 px-5 text-center overflow-hidden">
+      <section className="relative pt-12 sm:pt-20 pb-16 sm:pb-24 px-4 sm:px-5 text-center overflow-hidden">
         {/* === LUMIÈRE FOND ROUGE / MAGENTA À GAUCHE === */}
         <div
           className="absolute top-[-5%] left-[-15%] sm:left-[-10%] w-[420px] sm:w-[650px] h-[420px] sm:h-[650px] rounded-full pointer-events-none select-none blur-[110px] sm:blur-[140px] opacity-70"
@@ -163,7 +163,7 @@ export default function Home() {
       {/* =========================================================
           2. LE DM SETTING
          ========================================================= */}
-      <section className="py-16 sm:py-24 px-5 bg-[#0d1018] border-t border-[#1f2536]">
+      <section className="py-16 sm:py-24 px-4 sm:px-5 bg-[#0d1018] border-t border-[#1f2536]">
         <div className="max-w-[760px] mx-auto text-center">
           <div className="kicker">Le DM Setting, c'est quoi ?</div>
 
@@ -182,7 +182,7 @@ export default function Home() {
             commission.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-left mb-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 text-left mb-12">
             <div className="card-box p-6 sm:p-7 bg-[#111521]">
               <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#5a8bff] mb-4">
                 <EyeOff size={20} />
@@ -272,9 +272,9 @@ export default function Home() {
       </section>
 
       {/* =========================================================
-          3. TÉMOIGNAGES (1 à 12) + OFFRES VALIDÉES
+          3. TÉMOIGNAGES (1 à 12) + OFFRES VALIDÉES (2 par 2 sur Mobile)
          ========================================================= */}
-      <section className="py-16 sm:py-24 px-5 border-t border-[#1f2536]">
+      <section className="py-16 sm:py-24 px-3 sm:px-5 border-t border-[#1f2536]">
         <div className="max-w-[880px] mx-auto text-center">
           <div className="kicker">Témoignages</div>
 
@@ -286,13 +286,13 @@ export default function Home() {
             </span>
           </h2>
 
-          <p className="text-base sm:text-lg text-[#9aa3b8] max-w-[580px] mx-auto mb-12 sm:mb-14 leading-relaxed font-medium">
+          <p className="text-base sm:text-lg text-[#9aa3b8] max-w-[580px] mx-auto mb-10 sm:mb-14 leading-relaxed font-medium">
             Sans expérience, sans gros capital, parfois déjà déçus par d'autres
             formations. Seul un appel de 30 minutes te sépare d'eux.
           </p>
 
-          {/* Grille Témoignages */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-14 text-left items-start">
+          {/* Grille Témoignages : 2 par 2 sur mobile, 3 par ligne sur PC */}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4 md:gap-6 mb-12 sm:mb-14 text-left items-start">
             {testimonials.map((item, index) => {
               const isVideo =
                 item?.type === "video-file" ||
@@ -303,7 +303,7 @@ export default function Home() {
                   return (
                     <div
                       key={item?.id || index}
-                      className="w-full rounded-2xl overflow-hidden bg-black border border-[#1f2536] shadow-lg"
+                      className="w-full rounded-xl sm:rounded-2xl overflow-hidden bg-black border border-[#1f2536] shadow-lg"
                     >
                       <SmartVideoPlayer
                         src={item.src}
@@ -317,38 +317,38 @@ export default function Home() {
                 return (
                   <div
                     key={item?.id || index}
-                    className="card-box bg-[#111521]/60 border-dashed border-[#1f2536] rounded-2xl p-6 flex flex-col items-center justify-center text-center min-h-[220px]"
+                    className="card-box bg-[#111521]/60 border-dashed border-[#1f2536] rounded-xl sm:rounded-2xl p-4 sm:p-6 flex flex-col items-center justify-center text-center min-h-[160px] sm:min-h-[220px]"
                   >
-                    <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-[#9aa3b8] mb-3">
-                      <Video size={20} />
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/5 flex items-center justify-center text-[#9aa3b8] mb-2 sm:mb-3">
+                      <Video size={18} />
                     </div>
-                    <span className="text-xs text-[#6b7590]">
+                    <span className="text-[10px] sm:text-xs text-[#6b7590]">
                       Prochainement disponible
                     </span>
                   </div>
                 );
               }
 
-              // PHOTO : Taille normale intégrale sans rognage
+              // PHOTO : format 2 par 2 fluide sans rognage excessif
               return (
                 <div
                   key={item?.id || index}
-                  className="w-full rounded-none overflow-hidden bg-[#111521] border border-[#1f2536] shadow-lg group"
+                  className="w-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#111521] border border-[#1f2536] shadow-lg group"
                 >
                   {item?.src ? (
                     <img
                       src={item.src}
                       alt={item.title || "Témoignage"}
-                      className="w-full h-auto block rounded-none group-hover:scale-[1.02] transition-transform duration-300"
+                      className="w-full h-auto block group-hover:scale-[1.02] transition-transform duration-300"
                       loading="lazy"
                     />
                   ) : (
-                    <div className="p-8 flex flex-col items-center justify-center text-center bg-[#0d1018]/50 min-h-[180px]">
+                    <div className="p-4 sm:p-8 flex flex-col items-center justify-center text-center bg-[#0d1018]/50 min-h-[140px] sm:min-h-[180px]">
                       <ImageIcon
-                        size={22}
+                        size={20}
                         className="text-[#9aa3b8] mb-2 opacity-60"
                       />
-                      <span className="text-xs text-[#9aa3b8]/70 font-mono">
+                      <span className="text-[10px] sm:text-xs text-[#9aa3b8]/70 font-mono">
                         [Image en attente]
                       </span>
                     </div>
@@ -368,11 +368,11 @@ export default function Home() {
               professionnelles décrochés par nos étudiants.
             </h3>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left items-start">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-left items-start">
               {studentOffers.map((offer, i) => (
                 <div
                   key={offer?.id || i}
-                  className="w-full rounded-none overflow-hidden bg-[#111521] border border-[#1f2536] shadow-md group"
+                  className="w-full rounded-xl sm:rounded-none overflow-hidden bg-[#111521] border border-[#1f2536] shadow-md group"
                 >
                   {offer?.src ? (
                     <img
@@ -406,7 +406,7 @@ export default function Home() {
       {/* =========================================================
           4. COMMENT ÇA SE PASSE
          ========================================================= */}
-      <section className="py-16 sm:py-24 px-5 bg-[#0d1018] border-t border-[#1f2536]">
+      <section className="py-16 sm:py-24 px-4 sm:px-5 bg-[#0d1018] border-t border-[#1f2536]">
         <div className="max-w-[760px] mx-auto text-center">
           <div className="kicker">Comment ça se passe</div>
 
@@ -505,7 +505,7 @@ export default function Home() {
           <h3 className="font-bold text-base sm:text-lg mb-4 text-white">
             Voici un aperçu des offres que tu recevras
           </h3>
-          <div className="card-box overflow-hidden max-w-[560px] mx-auto shadow-2xl">
+          <div className="card-box overflow-hidden w-full max-w-[320px] min-[400px]:max-w-[360px] sm:max-w-[420px] mx-auto shadow-2xl rounded-2xl">
             <SmartVideoPlayer
               src="https://res.cloudinary.com/dnn2ptbgd/video/upload/v1791054625/offre_cowai0.mp4"
               title="Les offres"
@@ -517,8 +517,8 @@ export default function Home() {
       {/* =========================================================
           5. MON ENGAGEMENT ENVERS TOI (GARANTIE 27 JOURS)
          ========================================================= */}
-      <section className="py-16 sm:py-24 px-4 sm:px-6 bg-[#06070c] relative">
-        <div className="max-w-[760px] mx-auto bg-gradient-to-b from-[#062419] via-[#091224] to-[#070b14] border border-t-[#22c55e]/40 border-x-[#1a2538] border-b-[#1a2538] rounded-3xl p-6 sm:p-12 text-center shadow-[0_20px_60px_rgba(0,0,0,0.8)] relative overflow-hidden">
+      <section className="py-16 sm:py-24 px-3 sm:px-6 bg-[#06070c] relative">
+        <div className="max-w-[760px] mx-auto bg-gradient-to-b from-[#062419] via-[#091224] to-[#070b14] border border-t-[#22c55e]/40 border-x-[#1a2538] border-b-[#1a2538] rounded-3xl p-5 sm:p-12 text-center shadow-[0_20px_60px_rgba(0,0,0,0.8)] relative overflow-hidden">
           {/* Lueur verte diffuse au sommet */}
           <div className="absolute top-0 inset-x-0 mx-auto w-96 h-36 bg-[#22c55e]/20 rounded-full blur-[80px] pointer-events-none" />
 
@@ -715,7 +715,7 @@ export default function Home() {
       {/* =========================================================
           6. SI TU RESTES IMMOBILE (Captures 1 & 2)
          ========================================================= */}
-      <section className="py-16 sm:py-24 px-5 bg-[#0d1018] border-t border-[#1f2536]">
+      <section className="py-16 sm:py-24 px-4 sm:px-5 bg-[#0d1018] border-t border-[#1f2536]">
         <div className="max-w-[760px] mx-auto text-center">
           {/* Pill Kicker Rose/Magenta */}
           <div className="inline-block px-4 py-1.5 rounded-full bg-[#240e1b] border border-[#ff3d8b]/40 text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#ff3d8b] mb-6 sm:mb-8 shadow-sm">
@@ -791,7 +791,7 @@ export default function Home() {
       {/* =========================================================
           7. DEUX CHEMINS DEVANT TOI (Captures 2, 3 & 4)
          ========================================================= */}
-      <section className="py-16 sm:py-24 px-5 border-t border-[#1f2536]">
+      <section className="py-16 sm:py-24 px-4 sm:px-5 border-t border-[#1f2536]">
         <div className="max-w-[760px] mx-auto text-center">
           {/* Pill Kicker Cyan */}
           <div className="inline-block px-4 py-1.5 rounded-full bg-[#002b36]/60 border border-[#00c6d7]/40 text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#00c6d7] mb-6 shadow-sm">
@@ -809,7 +809,7 @@ export default function Home() {
             Alors regarde honnêtement. Il n'y a que deux chemins.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-left max-w-[640px] mx-auto mb-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 text-left max-w-[640px] mx-auto mb-10">
             {/* Carte 1 */}
             <div className="card-box p-6 sm:p-7 bg-[#111521] border-[#1f2536] space-y-3">
               <div className="w-3 h-3 rounded-full bg-[#6b7590] mb-2"></div>
@@ -871,9 +871,9 @@ export default function Home() {
       </section>
 
       {/* =========================================================
-          8. ENCORE DES PREUVES (Captures & résultats personnels)
+          8. ENCORE DES PREUVES (Captures & résultats personnels - 2 par 2 sur Mobile)
          ========================================================= */}
-      <section className="py-16 sm:py-24 px-4 sm:px-6 bg-[#0d1018] border-t border-[#1f2536]">
+      <section className="py-16 sm:py-24 px-3 sm:px-6 bg-[#0d1018] border-t border-[#1f2536]">
         <div className="max-w-[1100px] mx-auto text-center">
           {/* Pill Kicker Cyan */}
           <div className="inline-block px-4 py-1.5 rounded-full bg-[#002b36]/60 border border-[#00c6d7]/40 text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#00c6d7] mb-6 shadow-sm">
@@ -893,12 +893,12 @@ export default function Home() {
             </span>
           </p>
 
-          {/* Grille large : 1 col sur mobile, 2 cols sur tablette, 3 grandes cols sur PC */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-12 items-start text-left">
+          {/* Grille : 2 colonnes sur mobile, 3 colonnes sur PC */}
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6  mb-12 items-start text-left">
             {personalProofs.map((item, idx) => (
               <div
                 key={item?.id || idx}
-                className="bg-[#111521] border border-[#1f2536] overflow-hidden p-3 flex flex-col items-center justify-center shadow-xl hover:border-[#38bdf8]/40 transition-colors"
+                className="bg-[#111521] border border-[#1f2536] rounded-xl sm:rounded-none overflow-hidden p-2 sm:p-3 flex flex-col items-center justify-center shadow-xl hover:border-[#38bdf8]/40 transition-colors"
               >
                 {item?.src ? (
                   <img
@@ -908,12 +908,12 @@ export default function Home() {
                     loading="lazy"
                   />
                 ) : (
-                  <div className="p-8 w-full min-h-[220px] flex flex-col items-center justify-center text-center bg-[#111521]/60">
+                  <div className="p-4 sm:p-8 w-full min-h-[160px] sm:min-h-[220px] flex flex-col items-center justify-center text-center bg-[#111521]/60">
                     <Banknote
-                      size={28}
-                      className="text-[#9aa3b8] mb-3 opacity-50"
+                      size={24}
+                      className="text-[#9aa3b8] mb-2 sm:mb-3 opacity-50"
                     />
-                    <span className="text-xs font-mono text-[#9aa3b8]/60">
+                    <span className="text-[10px] sm:text-xs font-mono text-[#9aa3b8]/60">
                       Preuve #{idx + 1}
                     </span>
                   </div>
@@ -931,7 +931,7 @@ export default function Home() {
       {/* =========================================================
           9. FAQ
          ========================================================= */}
-      <section className="py-16 sm:py-24 px-5 border-t border-[#1f2536]">
+      <section className="py-16 sm:py-24 px-4 sm:px-5 border-t border-[#1f2536]">
         <div className="max-w-[720px] mx-auto">
           <div className="text-center mb-12 sm:mb-14">
             <div className="kicker">Les Questions que tu te poses</div>
@@ -955,7 +955,7 @@ export default function Home() {
       {/* =========================================================
           10. CTA FINAL
          ========================================================= */}
-      <section className="py-20 sm:py-28 px-5 text-center relative border-t border-[#1f2536]">
+      <section className="py-20 sm:py-28 px-4 sm:px-5 text-center relative border-t border-[#1f2536]">
         <div className="max-w-[720px] mx-auto relative z-10 space-y-6">
           <p className="text-xl sm:text-2xl uppercase tracking-wider font-bold text-white mx-auto leading-relaxed">
             Dans 3 à 4 mois, tu seras soit quelqu'un qui a essayé, soit someone
