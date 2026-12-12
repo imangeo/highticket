@@ -8,8 +8,8 @@ export default function SmartVideoPlayer({
   title = "Contenu",
   type = "file",
   priority = false,
-  name, // Reçu uniquement pour les vidéos où tu l'as défini
-  country, // Ex: "le Sénégal", "la Côte d'Ivoire", etc.
+  name,
+  country,
 }) {
   const videoRef = useRef(null);
   const containerRef = useRef(null);
@@ -81,57 +81,62 @@ export default function SmartVideoPlayer({
     );
   };
 
-  // 1. RENDU IMAGE : Prend sa taille naturelle sans composant vidéo
+  // 1. RENDU IMAGE : format contenu et compact
   if (isImage) {
     return (
-      <img
-        src={cleanSrc}
-        alt={title || "Preuve"}
-        className="w-full h-auto block rounded-2xl"
-        loading="lazy"
-      />
+      <div className="w-full flex items-center justify-center bg-black/60 rounded-2xl overflow-hidden">
+        <img
+          src={cleanSrc}
+          alt={title || "Preuve"}
+          className="w-auto max-h-[52vh] sm:max-h-[560px] max-w-full block object-contain rounded-2xl"
+          loading="lazy"
+        />
+      </div>
     );
   }
 
   // 2. ERREUR OU SOURCE MANQUANTE
   if (isSrcInvalid || hasError) {
     return (
-      <div className="min-h-[160px] flex flex-col items-center justify-center p-4 text-center bg-[#0d1018] rounded-2xl border border-[#1f2536] w-full">
-        <VideoOff size={26} className="text-white/30 mb-2" />
-        <p className="font-bold text-xs text-white/40 uppercase tracking-widest">
+      <div className="min-h-[140px] flex flex-col items-center justify-center p-4 text-center bg-[#0d1018] rounded-2xl border border-[#1f2536] w-full">
+        <VideoOff size={22} className="text-white/30 mb-1.5" />
+        <p className="font-bold text-[11px] sm:text-xs text-white/40 uppercase tracking-widest">
           {title}
         </p>
       </div>
     );
   }
 
-  // 3. RENDU VIDÉO
+  // 3. RENDU VIDÉO : compact et responsive
   return (
-    <div className="w-full flex flex-col">
-      {/* S'affiche UNIQUEMENT si 'name' existe */}
+    <div className="w-full flex flex-col rounded-2xl overflow-hidden bg-black border border-[#1f2536]/60">
+      {/* En-tête : affiché uniquement si 'name' existe */}
       {name && (
-        <div className="px-3.5 py-2.5 bg-[#0d1018] border-b border-[#1f2536] text-left select-none">
+        <div className="px-3 py-2 bg-[#0d1018] border-b border-[#1f2536] text-left select-none">
           {isPlaying ? (
-            <p className="text-xs sm:text-sm font-bold text-[#38bdf8] flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#38bdf8] animate-pulse inline-block" />
-              Ecoute {name} {country ? `depuis ${country}` : ""}
+            <p className="text-[11px] sm:text-xs font-bold text-[#38bdf8] flex items-center gap-1.5 truncate">
+              <span className="w-2 h-2 rounded-full bg-[#38bdf8] animate-pulse shrink-0 inline-block" />
+              <span className="truncate">
+                Ecoute {name} {country ? `depuis ${country}` : ""}
+              </span>
             </p>
           ) : (
-            <p className="text-xs sm:text-sm font-bold text-white tracking-wide">
+            <p className="text-[11px] sm:text-xs font-bold text-white tracking-wide truncate">
               {name}
             </p>
           )}
         </div>
       )}
 
+      {/* Conteneur vidéo avec limitation de hauteur sur mobile */}
       <div
         ref={containerRef}
         onContextMenu={(e) => e.preventDefault()}
-        className="relative w-full overflow-hidden bg-black flex items-center justify-center select-none"
+        className="relative w-full overflow-hidden bg-black flex items-center justify-center select-none min-h-[220px] max-h-[52vh] sm:max-h-[540px]"
       >
         {isLoading && (
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-20 pointer-events-none">
-            <Loader2 className="animate-spin text-[#38bdf8]" size={30} />
+            <Loader2 className="animate-spin text-[#38bdf8]" size={26} />
           </div>
         )}
 
@@ -139,7 +144,7 @@ export default function SmartVideoPlayer({
           ref={videoRef}
           src={videoSrcWithTime}
           poster={autoCloudinaryPoster}
-          className="w-full h-auto block bg-black"
+          className="w-full h-auto max-h-[52vh] sm:max-h-[540px] object-contain block bg-black mx-auto"
           controls
           controlsList="nodownload noplaybackrate"
           disablePictureInPicture

@@ -6,25 +6,25 @@ const TransitionContext = createContext(null);
 export function PageTransitionProvider({ children }) {
   const navigate = useNavigate();
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [phase, setPhase] = useState("idle"); // "idle" | "in" | "out"
+  const [phase, setPhase] = useState("idle");
 
   const navigateWithTransition = (to) => {
     if (isTransitioning) return;
     setIsTransitioning(true);
     setPhase("in");
 
-    // 1. Les rideaux entrent majestueusement depuis la droite (480ms)
+    // Entrée fluide des deux rideaux depuis la droite (360ms)
     setTimeout(() => {
       navigate(to);
       window.scrollTo(0, 0);
       setPhase("out");
 
-      // 2. Les rideaux s'effacent élégamment vers la gauche (460ms)
+      // Sortie élégante vers la gauche (340ms)
       setTimeout(() => {
         setIsTransitioning(false);
         setPhase("idle");
-      }, 460);
-    }, 480);
+      }, 340);
+    }, 360);
   };
 
   return (
@@ -32,32 +32,27 @@ export function PageTransitionProvider({ children }) {
       {children}
 
       {isTransitioning && (
-        <div className="fixed inset-0 z-[99999] pointer-events-auto overflow-hidden h-[100dvh] w-screen select-none">
-          {/* Rideau 1 : Bleu signature profond */}
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-[99999] pointer-events-none overflow-hidden h-[100dvh] w-screen select-none"
+        >
+          {/* Panneau 1 : Bleu nuit signature H-T */}
           <div
             className={`absolute inset-0 bg-[#006bb3] will-change-transform ${
               phase === "in"
-                ? "animate-[curtainInRight_0.44s_cubic-bezier(0.77,0,0.175,1)_forwards]"
-                : "animate-[curtainOutLeft_0.44s_cubic-bezier(0.77,0,0.175,1)_forwards]"
+                ? "animate-[curtainInRight_0.36s_cubic-bezier(0.7,0,0.25,1)_forwards]"
+                : "animate-[curtainOutLeft_0.34s_cubic-bezier(0.7,0,0.25,1)_forwards]"
             }`}
           />
 
-          {/* Rideau 2 : Noir mat absolu (suit le bleu avec un décalage raffiné) */}
+          {/* Panneau 2 : Noir mat pur (décalé avec légèreté) */}
           <div
-            className={`absolute inset-0 bg-[#06070c] will-change-transform border-l border-white/10 ${
+            className={`absolute inset-0 bg-[#06070c] will-change-transform ${
               phase === "in"
-                ? "animate-[curtainInRight_0.44s_cubic-bezier(0.77,0,0.175,1)_0.08s_forwards]"
-                : "animate-[curtainOutLeft_0.44s_cubic-bezier(0.77,0,0.175,1)_0.06s_forwards]"
+                ? "animate-[curtainInRight_0.36s_cubic-bezier(0.7,0,0.25,1)_0.05s_forwards]"
+                : "animate-[curtainOutLeft_0.34s_cubic-bezier(0.7,0,0.25,1)_0.03s_forwards]"
             }`}
-          >
-            {/* Contenu Splash au centre pendant le passage */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center px-4">
-              <span className="text-xs sm:text-sm md:text-base font-black tracking-[0.28em] uppercase text-white drop-shadow-md">
-                H-T SETTING SCHOOL
-              </span>
-              <div className="mt-2.5 w-10 h-[2px] bg-[#006bb3] rounded-full animate-pulse" />
-            </div>
-          </div>
+          />
         </div>
       )}
     </TransitionContext.Provider>
