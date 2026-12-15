@@ -20,6 +20,13 @@ export default function Home() {
   const personalProofs = CONTENT?.personalProofs || [];
   const faqList = CONTENT?.faq || [];
 
+  // Déclenchement de l'événement Contact pour Meta Pixel
+  const handleCtaClick = () => {
+    if (typeof window !== "undefined" && window.fbq) {
+      window.fbq("track", "Contact");
+    }
+  };
+
   return (
     <main className="w-full bg-[#06070c] text-[#eef1f8] overflow-hidden">
       {/* =========================================================
@@ -104,7 +111,9 @@ export default function Home() {
 
           {/* BOUTON + 2 TEXTES AVEC CHECK VERT */}
           <div className="flex flex-col items-center justify-center">
-            <Button to="/appel-strategique">Je réserve mon appel</Button>
+            <Button to="/appel-strategique" onClick={handleCtaClick}>
+              Je réserve mon appel
+            </Button>
             <div className="flex items-center justify-center gap-4 sm:gap-6 mt-4 text-xs sm:text-sm font-semibold text-[#9aa3b8]">
               <span className="flex items-center gap-1.5">
                 <Check
@@ -398,7 +407,9 @@ export default function Home() {
           </div>
 
           <div className="flex justify-center">
-            <Button to="/appel-strategique">Je veux les mêmes résultats</Button>
+            <Button to="/appel-strategique" onClick={handleCtaClick}>
+              Je veux les mêmes résultats
+            </Button>
           </div>
         </div>
       </section>
@@ -705,7 +716,7 @@ export default function Home() {
           </div>
 
           <div className="relative z-10 flex justify-center">
-            <Button to="/appel-strategique">
+            <Button to="/appel-strategique" onClick={handleCtaClick}>
               Je réserve mon appel sans risque
             </Button>
           </div>
@@ -865,7 +876,9 @@ export default function Home() {
           </div>
 
           <div className="flex justify-center">
-            <Button to="/appel-strategique">Je choisis de faire le pas</Button>
+            <Button to="/appel-strategique" onClick={handleCtaClick}>
+              Je choisis de faire le pas
+            </Button>
           </div>
         </div>
       </section>
@@ -894,7 +907,7 @@ export default function Home() {
           </p>
 
           {/* Grille : 2 colonnes sur mobile, 3 colonnes sur PC */}
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6  mb-12 items-start text-left">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6 mb-12 items-start text-left">
             {personalProofs.map((item, idx) => (
               <div
                 key={item?.id || idx}
@@ -923,7 +936,9 @@ export default function Home() {
           </div>
 
           <div className="flex justify-center">
-            <Button to="/appel-strategique">Je réserve mon appel</Button>
+            <Button to="/appel-strategique" onClick={handleCtaClick}>
+              Je réserve mon appel
+            </Button>
           </div>
         </div>
       </section>
@@ -967,7 +982,9 @@ export default function Home() {
           </h2>
 
           <div className="pt-4 flex flex-col items-center justify-center">
-            <Button to="/appel-strategique">Je réserve mon appel</Button>
+            <Button to="/appel-strategique" onClick={handleCtaClick}>
+              Je réserve mon appel
+            </Button>
             <div className="flex items-center justify-center gap-4 sm:gap-6 mt-4 text-xs sm:text-sm font-semibold text-[#9aa3b8]">
               <span className="flex items-center gap-1.5">
                 <Check

@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import StrategyCall from "./pages/StrategyCall";
 import GlobalToast from "./components/ui/GlobalToast";
 import { PageTransitionProvider } from "./components/ui/PageTransition";
+import Thanks from "./pages/Thanks";
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/appel-strategique" element={<StrategyCall />} />
+              <Route path="/thanks" element={<Thanks />} />
             </Routes>
           </div>
           <Footer />
