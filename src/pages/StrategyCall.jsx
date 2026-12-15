@@ -1,333 +1,375 @@
-import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { sendLeadToGoogle } from "../services/googleApi";
-import CountryPicker, { ALL_COUNTRIES } from "../components/ui/CountryPicker";
+import { useState, useRef, useEffect } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { SITE_CONFIG } from "../config/site.config";
 import {
-  sanitizeName,
-  sanitizeAge,
-  isValidName,
-  isValidEmail,
-  validatePhoneForCountry,
-  formatPhoneAsYouType,
-  enforceCountryMaxPhoneDigits,
-} from "../utils/sanitize";
-import { AlertTriangle, ShieldCheck, Lock } from "lucide-react";
-import WizardSteps from "../components/ui/WizardSteps";
+  ArrowRight,
+  ArrowLeft,
+  Loader2,
+  Lock,
+  User,
+  Mail,
+  Phone,
+  Calendar,
+  CheckCircle2,
+} from "lucide-react";
+
+const GOOGLE_SCRIPT_URL =
+  SITE_CONFIG?.googleScriptUrl ||
+  "https://script.google.com/macros/s/AKfycbwRIsmeRamJVDLlBhPeFg0aoMbJtGCiFzrRbFDI0v1gcIuCmulyl6tupNI8t9zPnOR2yw/exec";
 
 export default function StrategyCall() {
   const navigate = useNavigate();
-  const [index, setIndex] = useState(0);
+  const inputRef = useRef(null);
 
-  const [name, setName] = useState("");
-  const [age, setAge] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [displayPhone, setDisplayPhone] = useState("");
-  const [country, setCountry] = useState(
-    ALL_COUNTRIES.find((c) => c.code === "FR") || ALL_COUNTRIES[0],
-  );
+  const [step, setStep] = useState(1);
+  const totalSteps = 4;
 
-  const [status, setStatus] = useState("idle");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [errorField, setErrorField] = useState("");
-  const [shakeKey, setShakeKey] = useState(0);
-  const errorRef = useRef(null);
+  const [formData, setFormData] = useState({
+    name: "",
+    age: "",
+    phone: "",
+    email: "",
+  });
 
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Focus automatique sur le champ quand on change d'étape
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, []);
-
-  const triggerError = (message, fieldName) => {
-    setErrorMessage(message);
-    setErrorField(fieldName);
-    setShakeKey((prev) => prev + 1);
-
-    if (typeof navigator !== "undefined" && navigator?.vibrate) {
-      try {
-        navigator.vibrate([60, 40, 60]);
-      } catch (e) {}
-    }
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+    setError("");
+  }, [step]);
+
+  const handleChange = (e) => {
+    setError("");
+    setFormData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
   };
 
-  const clearFieldError = (fieldName) => {
-    if (errorField === fieldName) {
-      setErrorField("");
-      setErrorMessage("");
-    }
-  };
-
-  const handlePhoneChange = (rawValue) => {
-    clearFieldError("phone");
-    if (!rawValue || rawValue.trim() === "") {
-      setPhone("");
-      setDisplayPhone("");
-      return;
-    }
-
-    const digitsOnly = rawValue.replace(/\D/g, "");
-    if (!digitsOnly) {
-      setPhone("");
-      setDisplayPhone("");
-      return;
-    }
-
-    const capped = enforceCountryMaxPhoneDigits(
-      digitsOnly,
-      country.code,
-      country.dial,
-    );
-    setPhone(capped);
-    setDisplayPhone(formatPhoneAsYouType(capped, country.code, country.dial));
-  };
-
-  const handleCountrySelect = (newCountry) => {
-    setCountry(newCountry);
-    clearFieldError("phone");
-    if (phone) {
-      const capped = enforceCountryMaxPhoneDigits(
-        phone,
-        newCountry.code,
-        newCountry.dial,
-      );
-      setPhone(capped);
-      setDisplayPhone(
-        formatPhoneAsYouType(capped, newCountry.code, newCountry.dial),
-      );
-    } else {
-      setDisplayPhone("");
-    }
-  };
-
-  const handleIndexChange = (nextIndex, direction) => {
-    setErrorMessage("");
-    setErrorField("");
-
-    if (direction === 1) {
-      if (index === 0) {
-        if (!isValidName(name)) {
-          triggerError("Entre un prénom et un nom valides.", "name");
-          return;
-        }
-        if (!age || age.trim() === "") {
-          triggerError("Veuillez entrer votre âge.", "age");
-          return;
-        }
-        if (Number(age) < 16) {
-          triggerError("Tu dois avoir au moins 16 ans.", "age");
-          return;
-        }
+  const validateCurrentStep = () => {
+    if (step === 1) {
+      if (!formData.name.trim()) {
+        setError("Merci d'entrer ton nom et prénom.");
+        return false;
       }
-      if (index === 1) {
-        if (!isValidEmail(email)) {
-          triggerError("Entre une adresse email valide.", "email");
-          return;
-        }
+      if (formData.name.trim().length < 2) {
+        setError("Nom trop court.");
+        return false;
       }
     }
-    setIndex(nextIndex);
-  };
 
-  const handleComplete = async () => {
-    setErrorMessage("");
-    setErrorField("");
-
-    const check = validatePhoneForCountry(phone, country.code, country.dial);
-    if (!check.valid) {
-      triggerError(check.message || "Numéro WhatsApp invalide.", "phone");
-      return;
+    if (step === 2) {
+      const ageNum = parseInt(formData.age, 10);
+      if (!formData.age.trim() || isNaN(ageNum) || ageNum < 15 || ageNum > 90) {
+        setError("Merci d'indiquer un âge valide (ex: 22).");
+        return false;
+      }
     }
 
-    setStatus("loading");
-    const result = await sendLeadToGoogle({
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      age: String(age),
-      whatsapp: check.e164,
-    });
+    if (step === 3) {
+      const cleanPhone = formData.phone.trim().replace(/\s+/g, "");
+      if (cleanPhone.length < 7) {
+        setError("Merci d'entrer un numéro WhatsApp valide avec indicatif.");
+        return false;
+      }
+    }
 
-    if (result.success) {
-      setStatus("success");
-      // Redirection immédiate vers la page de remerciement dédiée
-      navigate("/thanks", { state: { name: name.trim() } });
+    if (step === 4) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(formData.email.trim())) {
+        setError("Merci d'entrer une adresse email valide.");
+        return false;
+      }
+    }
+
+    return true;
+  };
+
+  const handleNext = () => {
+    if (!validateCurrentStep()) return;
+
+    if (step < totalSteps) {
+      setStep((prev) => prev + 1);
     } else {
-      setStatus("error");
-      triggerError(result.message || "Erreur d'envoi. Réessaie.", "");
+      handleSubmit();
     }
   };
 
-  const baseInputClass =
-    "w-full bg-[#111521] border rounded-xl px-3.5 py-2.5 sm:py-3 font-semibold text-sm sm:text-base text-white placeholder:text-[#6b7590] outline-none transition-all shadow-none";
-
-  const getInputClass = (fieldName) => {
-    const hasError = errorField === fieldName;
-    return `${baseInputClass} ${
-      hasError
-        ? "border-[#ef4444] bg-[#1a0c0f] text-white ring-2 ring-[#ef4444]/40 animate-[shake_0.4s_ease-in-out]"
-        : "border-[#1f2536] focus:border-[#22d3ee] focus:ring-1 focus:ring-[#22d3ee]/30"
-    }`;
+  const handleBack = () => {
+    if (step > 1 && !isSubmitting) {
+      setError("");
+      setStep((prev) => prev - 1);
+    }
   };
 
-  const stepsData = [
-    {
-      id: "identity",
-      label: "Identité",
-      content: (
-        <div className="space-y-3.5 sm:space-y-4">
-          <div className="flex flex-col gap-1.5 text-left">
-            <label className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#d3daea]">
-              Prénom & Nom <span className="text-[#ff3d8b]">*</span>
-            </label>
-            <input
-              key={`name-${shakeKey}`}
-              type="text"
-              value={name}
-              onChange={(e) => {
-                clearFieldError("name");
-                setName(sanitizeName(e.target.value));
-              }}
-              placeholder="Ex: Jean Dupont"
-              className={getInputClass("name")}
-              autoFocus
-            />
-          </div>
-          <div className="flex flex-col gap-1.5 text-left">
-            <label className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#d3daea]">
-              Âge <span className="text-[#ff3d8b]">*</span>
-            </label>
-            <input
-              key={`age-${shakeKey}`}
-              type="text"
-              inputMode="numeric"
-              value={age}
-              onChange={(e) => {
-                clearFieldError("age");
-                setAge(sanitizeAge(e.target.value));
-              }}
-              placeholder="Ex: 20"
-              className={getInputClass("age")}
-            />
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "email",
-      label: "Contact",
-      content: (
-        <div className="space-y-3.5">
-          <div className="flex flex-col gap-1.5 text-left">
-            <label className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#d3daea]">
-              Adresse email <span className="text-[#ff3d8b]">*</span>
-            </label>
-            <input
-              key={`email-${shakeKey}`}
-              type="email"
-              value={email}
-              onChange={(e) => {
-                clearFieldError("email");
-                setEmail(e.target.value);
-              }}
-              placeholder="ton@email.com"
-              className={getInputClass("email")}
-              autoFocus
-            />
-            <p className="text-[11px] font-medium text-[#9aa3b8] mt-1 flex items-center gap-1.5">
-              <Lock size={12} className="text-[#22d3ee] shrink-0" />
-              Pour te recontacter et t’envoyer les accès sécurisés.
-            </p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "whatsapp",
-      label: "WhatsApp",
-      content: (
-        <div className="space-y-3.5 sm:space-y-4">
-          <div className="flex flex-col gap-1.5 text-left">
-            <label className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#d3daea]">
-              Pays <span className="text-[#ff3d8b]">*</span>
-            </label>
-            <CountryPicker selected={country} onSelect={handleCountrySelect} />
-          </div>
-          <div className="flex flex-col gap-1.5 text-left">
-            <label className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#d3daea]">
-              Numéro WhatsApp (Uniquement Whatsapp){" "}
-              <span className="text-[#ff3d8b]">*</span>
-            </label>
-            <div className="flex gap-2">
-              <div className="flex items-center justify-center px-3 py-2.5 sm:py-3 bg-[#111521] text-white font-bold rounded-xl border border-[#1f2536] text-xs sm:text-sm shrink-0">
-                {country.dial}
-              </div>
-              <input
-                key={`phone-${shakeKey}`}
-                type="tel"
-                value={displayPhone}
-                onChange={(e) => handlePhoneChange(e.target.value)}
-                inputMode="numeric"
-                placeholder="Numéro local"
-                className={`flex-1 ${getInputClass("phone")}`}
-                autoFocus
-              />
-            </div>
-          </div>
-        </div>
-      ),
-    },
-  ];
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleNext();
+    }
+  };
+
+  const handleSubmit = (e) => {
+    if (e) e.preventDefault();
+    if (!validateCurrentStep()) return;
+
+    setIsSubmitting(true);
+
+    const payload = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      age: formData.age.trim(),
+      phone: formData.phone.trim(),
+      whatsapp: formData.phone.trim(),
+      settingDate: new Date().toLocaleString("fr-FR", {
+        timeZone: "Europe/Paris",
+      }),
+    };
+
+    // 1. Envoi en tâche de fond ultra-fiable avec keepalive
+    // Le navigateur termine l'envoi même si la page est quittée
+    try {
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8",
+        },
+        body: JSON.stringify(payload),
+        mode: "no-cors",
+        keepalive: true,
+      }).catch((err) => {
+        console.error("Erreur envoi sheet (arrière-plan):", err);
+      });
+    } catch (err) {
+      console.error("Erreur fetch:", err);
+    }
+
+    // 2. Redirection quasi-instantanée vers /thanks (feedback réactif de 350ms)
+    setTimeout(() => {
+      navigate("/thanks", {
+        replace: true,
+        state: { name: formData.name.trim() },
+      });
+    }, 350);
+  };
+
+  const progressPercentage = (step / totalSteps) * 100;
 
   return (
-    <main className="w-full min-h-[85vh] bg-[#06070c] text-white px-3 sm:px-4 py-8 sm:py-12 flex items-center justify-center">
-      <div className="w-full max-w-[420px] mx-auto text-center">
-        {/* Badge ÉTAPE FINALE */}
-        <div className="inline-block mb-2.5 sm:mb-3">
-          <span className="bg-white text-black font-black text-[10px] sm:text-[11px] uppercase tracking-widest px-3.5 py-1.5 rounded-full border border-black/20">
-            Étape finale
+    <main className="w-full min-h-[90vh] bg-[#06070c] text-white flex flex-col justify-center items-center px-4 py-8 sm:py-12 relative overflow-hidden">
+      {/* Lueur de fond subtile */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[500px] h-[300px] sm:h-[500px] bg-[#006bb3]/10 rounded-full blur-[120px] pointer-events-none" />
+
+      <div className="w-full max-w-lg mx-auto relative z-10">
+        {/* Lien retour en haut à gauche */}
+        <div className="mb-6 flex items-center justify-between">
+          {step > 1 ? (
+            <button
+              type="button"
+              onClick={handleBack}
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#8b9bb4] hover:text-white transition-colors cursor-pointer"
+            >
+              <ArrowLeft size={16} />
+              Retour
+            </button>
+          ) : (
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#8b9bb4] hover:text-white transition-colors"
+            >
+              <ArrowLeft size={16} />
+              Accueil
+            </Link>
+          )}
+
+          <span className="text-xs font-bold text-[#8b9bb4] tracking-wider uppercase">
+            Étape {step} sur {totalSteps}
           </span>
         </div>
 
-        {/* Titre principal */}
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight leading-tight mb-4 text-white">
-          Prêt à commencer
-        </h1>
-
-        {/* Toast d'erreur */}
-        {errorMessage && (
+        {/* Barre de progression */}
+        <div className="w-full h-1.5 bg-[#141926] rounded-full overflow-hidden mb-6">
           <div
-            ref={errorRef}
-            className="bg-[#180507] border border-[#ef4444] text-white rounded-xl p-3 mb-3.5 flex items-center gap-3 text-xs sm:text-sm font-bold text-left shadow-lg shadow-black/40"
-          >
-            <div className="w-7 h-7 rounded-lg bg-[#ef4444]/20 border border-[#ef4444]/40 flex items-center justify-center shrink-0">
-              <AlertTriangle size={16} className="text-[#f87171]" />
-            </div>
-            <div className="flex-1">
-              <p className="text-white font-bold leading-snug">
-                {errorMessage}
+            className="h-full bg-gradient-to-r from-[#006bb3] to-[#22d3ee] transition-all duration-300 ease-out"
+            style={{ width: `${progressPercentage}%` }}
+          />
+        </div>
+
+        {/* Carte du formulaire */}
+        <div className="bg-[#0d1018] border border-[#1f2536] rounded-2xl p-6 sm:p-8 shadow-2xl">
+          <form onSubmit={(e) => e.preventDefault()}>
+            {/* Étape 1 : Nom complet */}
+            {step === 1 && (
+              <div className="space-y-4 animate-fadeIn">
+                <div className="space-y-1">
+                  <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white">
+                    Quel est ton nom et prénom ?
+                  </h1>
+                  <p className="text-xs sm:text-sm text-[#8b9bb4]">
+                    Pour que nous puissions nous adresser à toi correctement.
+                  </p>
+                </div>
+
+                <div className="relative pt-2">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 pt-2 flex items-center pointer-events-none text-[#56657f]">
+                    <User size={18} />
+                  </div>
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    onKeyDown={handleKeyDown}
+                    placeholder="ex: Thomas Dupont"
+                    autoComplete="name"
+                    className="w-full pl-10 pr-4 py-3.5 bg-[#090b12] border border-[#232b3e] rounded-xl text-white placeholder-[#4c5973] focus:outline-none focus:border-[#22d3ee] transition-colors text-sm sm:text-base font-medium"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Étape 2 : Âge */}
+            {step === 2 && (
+              <div className="space-y-4 animate-fadeIn">
+                <div className="space-y-1">
+                  <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white">
+                    Quel âge as-tu ?
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#8b9bb4]">
+                    Pour adapter notre échange à ta situation.
+                  </p>
+                </div>
+
+                <div className="relative pt-2">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 pt-2 flex items-center pointer-events-none text-[#56657f]">
+                    <Calendar size={18} />
+                  </div>
+                  <input
+                    ref={inputRef}
+                    type="number"
+                    name="age"
+                    value={formData.age}
+                    onChange={handleChange}
+                    onKeyDown={handleKeyDown}
+                    placeholder="ex: 22"
+                    min="15"
+                    max="99"
+                    className="w-full pl-10 pr-4 py-3.5 bg-[#090b12] border border-[#232b3e] rounded-xl text-white placeholder-[#4c5973] focus:outline-none focus:border-[#22d3ee] transition-colors text-sm sm:text-base font-medium"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Étape 3 : WhatsApp */}
+            {step === 3 && (
+              <div className="space-y-4 animate-fadeIn">
+                <div className="space-y-1">
+                  <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white">
+                    Ton numéro WhatsApp ?
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#8b9bb4]">
+                    Indique ton indicatif pays (ex: +33, +229, +243...). C'est
+                    ici que nous échangerons.
+                  </p>
+                </div>
+
+                <div className="relative pt-2">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 pt-2 flex items-center pointer-events-none text-[#56657f]">
+                    <Phone size={18} />
+                  </div>
+                  <input
+                    ref={inputRef}
+                    type="tel"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    onKeyDown={handleKeyDown}
+                    placeholder="ex: +33 6 12 34 56 78"
+                    autoComplete="tel"
+                    className="w-full pl-10 pr-4 py-3.5 bg-[#090b12] border border-[#232b3e] rounded-xl text-white placeholder-[#4c5973] focus:outline-none focus:border-[#22d3ee] transition-colors text-sm sm:text-base font-medium"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Étape 4 : Email */}
+            {step === 4 && (
+              <div className="space-y-4 animate-fadeIn">
+                <div className="space-y-1">
+                  <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white">
+                    Quelle est ton adresse email ?
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#8b9bb4]">
+                    Pour recevoir la confirmation de ta candidature.
+                  </p>
+                </div>
+
+                <div className="relative pt-2">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 pt-2 flex items-center pointer-events-none text-[#56657f]">
+                    <Mail size={18} />
+                  </div>
+                  <input
+                    ref={inputRef}
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    onKeyDown={handleKeyDown}
+                    placeholder="ex: thomas@gmail.com"
+                    autoComplete="email"
+                    className="w-full pl-10 pr-4 py-3.5 bg-[#090b12] border border-[#232b3e] rounded-xl text-white placeholder-[#4c5973] focus:outline-none focus:border-[#22d3ee] transition-colors text-sm sm:text-base font-medium"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Message d'erreur */}
+            {error && (
+              <p className="text-xs sm:text-sm font-semibold text-rose-400 mt-3 animate-fadeIn">
+                {error}
               </p>
+            )}
+
+            {/* Bouton d'action */}
+            <div className="pt-6">
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={isSubmitting}
+                className="w-full bg-gradient-to-r from-[#006bb3] to-[#0284c7] hover:from-[#0077c8] hover:to-[#0396e6] text-white font-black py-4 px-6 rounded-xl transition-all duration-200 shadow-lg shadow-[#006bb3]/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed uppercase tracking-wider text-sm sm:text-base whitespace-nowrap"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={18} className="animate-spin shrink-0" />
+                    <span>Validation en cours...</span>
+                  </>
+                ) : step < totalSteps ? (
+                  <>
+                    <span>Continuer</span>
+                    <ArrowRight size={18} className="shrink-0" />
+                  </>
+                ) : (
+                  <>
+                    <span>Valider ma candidature</span>
+                    <CheckCircle2 size={18} className="shrink-0" />
+                  </>
+                )}
+              </button>
             </div>
+          </form>
+
+          {/* Rassurance discrète */}
+          <div className="mt-6 pt-5 border-t border-[#181d2c] flex items-center justify-center gap-2 text-[#64748b] text-[11px] sm:text-xs">
+            <Lock size={12} className="shrink-0" />
+            <span>Tes informations restent 100% confidentielles</span>
           </div>
-        )}
-
-        {/* Wizard Formulaire */}
-        <WizardSteps
-          steps={stepsData}
-          index={index}
-          onIndexChange={handleIndexChange}
-          onComplete={handleComplete}
-          complete={false}
-          isLoading={status === "loading"}
-          nextLabel="Suivant"
-          backLabel="Retour"
-          finishLabel="Envoyer"
-        />
-
-        {/* Réassurance sous le formulaire */}
-        <div className="mt-4 sm:mt-5 flex items-center justify-center text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#9aa3b8]">
-          <span className="bg-[#0d1018] border border-[#1f2536] px-3.5 py-1.5 rounded-full inline-flex items-center gap-1.5">
-            <ShieldCheck size={13} className="text-[#22c55e]" />
-            Places limitées · 100% Sans engagement
-          </span>
         </div>
       </div>
     </main>
