@@ -169,6 +169,13 @@ export default function StrategyCall() {
     });
 
     if (result.success) {
+      // 🚀 Envoi de l'événement de conversion "Lead" à Meta Pixel
+      if (typeof window !== "undefined" && window.fbq) {
+        window.fbq("track", "Lead", {
+          content_name: "Candidature Setting High Ticket",
+        });
+      }
+
       setStatus("success");
       setDone(true);
       setTimeout(() => fireConfetti(), 100);
