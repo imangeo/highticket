@@ -7,13 +7,15 @@ export default function Input({
   onChange,
   required = false,
   error,
+  isValid = false,
   disabled,
+  maxLength,
 }) {
   return (
     <div className="flex flex-col gap-2 w-full text-left mb-4">
       {label && (
-        <label className="text-xs font-black uppercase tracking-widest">
-          {label} {required && <span className="text-red-600">*</span>}
+        <label className="text-xs font-black uppercase tracking-widest text-white">
+          {label} {required && <span className="text-red-500">*</span>}
         </label>
       )}
       <input
@@ -24,11 +26,20 @@ export default function Input({
         placeholder={placeholder}
         required={required}
         disabled={disabled}
-        className={`w-full bg-white border-3 ${
-          error ? "border-red-600" : "border-ink"
-        } rounded-2xl px-5 py-4 font-bold text-ink placeholder:text-ink/30 outline-none focus:shadow-hard-sm transition-shadow`}
+        maxLength={maxLength}
+        className={`w-full bg-white rounded-2xl px-5 py-4 font-bold text-black placeholder:text-gray-400 outline-none border-2 transition-all ${
+          error
+            ? "border-red-600 focus:border-red-600"
+            : isValid
+              ? "border-[#22c55e] focus:border-[#22c55e]"
+              : "border-transparent focus:border-[#006bb3]"
+        }`}
       />
-      {error && <span className="text-red-600 text-xs font-bold">{error}</span>}
+      {error && (
+        <span className="text-red-500 text-xs font-bold animate-fadeIn">
+          {error}
+        </span>
+      )}
     </div>
   );
 }
