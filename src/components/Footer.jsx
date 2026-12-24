@@ -11,7 +11,7 @@ export default function Footer() {
           </p>
           <p className="text-xs sm:text-sm text-[#6b7590] leading-relaxed max-w-xl">
             La première académie francophone dédiée à former et connecter les
-            meilleurs DM Setters aux infopreneurs à fort impact.
+            meilleurs DM Setters aux entrepreneurs à fort impact.
           </p>
         </div>
       </footer>

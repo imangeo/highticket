@@ -17,7 +17,6 @@ import {
 export default function Home() {
   const testimonials = CONTENT?.testimonials || [];
   const studentOffers = CONTENT?.studentOffers || [];
-  const personalProofs = CONTENT?.personalProofs || [];
   const faqList = CONTENT?.faq || [];
 
   // Déclenchement de l'événement Contact pour Meta Pixel
@@ -55,7 +54,7 @@ export default function Home() {
         <div className="max-w-[780px] mx-auto relative z-10">
           {/* KICKER PILULE */}
           <div className="inline-block px-4 py-1.5 rounded-full bg-[#0c1322]/80 border border-[#1f2f4a] text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#22d3ee] mb-6 sm:mb-8 shadow-sm">
-            TON PREMIER VRAI PAIEMENT N'EST PAS ENCORE ARRIVÉ ?
+            TU CHERCHES UNE VRAIE COMPÉTENCE, PAS UNE PROMESSE DE PLUS ?
           </div>
 
           {/* TITRE H1 AVEC TYPEWRITER */}
@@ -72,7 +71,8 @@ export default function Home() {
 
           {/* SOUS-TITRE */}
           <p className="text-base sm:text-lg text-[#9aa3b8] max-w-[640px] mx-auto mb-8 sm:mb-10 leading-relaxed font-normal">
-            Découvre comment gagner ton premier argent en ligne avec{" "}
+            Découvre le métier que des entrepreneurs recherchent, et que tu peux
+            apprendre avec{" "}
             <strong className="text-white font-bold">
               ton téléphone et tes messages
             </strong>
@@ -136,27 +136,27 @@ export default function Home() {
 
           {/* 3 STATS EN CARTES */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-[720px] mx-auto mt-12 pt-8 border-t border-[#1f2536]">
+            {/* Carte 1 */}
             <div className="card-box p-4 sm:p-5 bg-[#0d1018] border-[#1f2536] text-center flex flex-col justify-center items-center">
               <div className="text-2xl sm:text-3xl font-black text-white">
-                27j
+                1 métier
               </div>
               <div className="text-xs sm:text-sm text-[#9aa3b8] mt-1.5 leading-snug">
-                Pour ta 1re commission, ou remboursé
+                À apprendre de A à Z, même si tu pars de zéro
               </div>
             </div>
 
+            {/* Carte 2 */}
             <div className="card-box p-4 sm:p-5 bg-[#0d1018] border-[#1f2536] text-center flex flex-col justify-center items-center">
-              <p className="text-xs sm:text-sm text-[#9aa3b8] mb-2 leading-snug">
-                Tu commences à gagner pendant ta formation avec ou sans contrat.
-              </p>
               <div className="text-2xl sm:text-3xl font-black text-[#eef1f8]">
-                100 - 200$
+                1 téléphone
               </div>
               <div className="text-xs sm:text-sm text-[#9aa3b8] mt-1.5 leading-snug">
-                Par semaine possibles pendant les stages
+                Et une connexion internet : voilà ton matériel
               </div>
             </div>
 
+            {/* Carte 3 */}
             <div className="card-box p-4 sm:p-5 bg-[#0d1018] border-[#1f2536] text-center flex flex-col justify-center items-center">
               <div className="text-2xl sm:text-3xl font-black text-white">
                 30min
@@ -177,8 +177,10 @@ export default function Home() {
           <div className="kicker">Le DM Setting, c'est quoi ?</div>
 
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.25] mb-6 sm:mb-8">
-            Tu gagnes de l'argent en{" "}
-            <span className="grad">écrivant des messages.</span>
+            <span className="grad">
+              Tu transformes de simples messages en vrais rendez-vous
+              commerciaux.
+            </span>
           </h2>
 
           <p className="text-base sm:text-lg text-[#9aa3b8] max-w-[640px] mx-auto mb-12 sm:mb-14 leading-relaxed font-medium">
@@ -226,7 +228,8 @@ export default function Home() {
                 Un simple téléphone suffit
               </h3>
               <p className="text-sm sm:text-base text-[#9aa3b8] leading-relaxed">
-                Une connexion internet et 1 à 2 heures par jour pour commencer.
+                Un accès internet, et tu peux apprendre et pratiquer depuis chez
+                toi. Pas de local, pas de stock, pas de matériel coûteux.
               </p>
             </div>
 
@@ -244,17 +247,13 @@ export default function Home() {
             </div>
           </div>
 
-          {/* RENDU EXACT AVEC BORDURE BLEUE */}
+          {/* RENDU AVEC BORDURE BLEUE */}
           <div className="max-w-[640px] mx-auto text-left space-y-5 text-sm sm:text-base text-[#9aa3b8] leading-relaxed">
             <div className="border-l-2 border-[#2563eb] pl-4 sm:pl-5 py-0.5">
               <p>
-                Imagine ce moment : ton téléphone vibre. Une notification.{" "}
-                <span className="text-white font-bold">
-                  Une commission, gagnée avec tes propres mots
-                </span>
-                , sans l'avoir demandée à personne. Tu peux enfin aider à la
-                maison, t'offrir quelque chose sans compter, et dire à ta
-                famille :{" "}
+                Imagine ce moment : une personne t'écrit, et tu sais exactement
+                quoi lui répondre. Tu poses la bonne question, elle te fait
+                confiance, le rendez-vous est pris. Et tu te dis :{" "}
                 <span className="text-white font-bold">
                   « Ça, c'est moi qui l'ai fait. »
                 </span>
@@ -281,7 +280,7 @@ export default function Home() {
       </section>
 
       {/* =========================================================
-          3. TÉMOIGNAGES (1 à 12) + OFFRES VALIDÉES (2 par 2 sur Mobile)
+          3. TÉMOIGNAGES VIDÉOS
          ========================================================= */}
       <section className="py-16 sm:py-24 px-3 sm:px-5 border-t border-[#1f2536]">
         <div className="max-w-[880px] mx-auto text-center">
@@ -296,11 +295,12 @@ export default function Home() {
           </h2>
 
           <p className="text-base sm:text-lg text-[#9aa3b8] max-w-[580px] mx-auto mb-10 sm:mb-14 leading-relaxed font-medium">
-            Sans expérience, sans gros capital, parfois déjà déçus par d'autres
-            formations. Seul un appel de 30 minutes te sépare d'eux.
+            Je pourrais te parler de cette formation pendant des heures. Je
+            préfère laisser la parole à ceux qui l'ont suivie. Chaque parcours
+            est différent : le tien dépendra de ton travail.
           </p>
 
-          {/* Grille Témoignages : 2 par 2 sur mobile, 3 par ligne sur PC */}
+          {/* Grille Témoignages */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4 md:gap-6 mb-12 sm:mb-14 text-left items-start">
             {testimonials.map((item, index) => {
               const isVideo =
@@ -338,7 +338,6 @@ export default function Home() {
                 );
               }
 
-              // PHOTO : format 2 par 2 fluide sans rognage excessif
               return (
                 <div
                   key={item?.id || index}
@@ -367,14 +366,14 @@ export default function Home() {
             })}
           </div>
 
-          {/* 8 OFFRES ÉTUDIANTS AVEC TITRE EN BLEU */}
+          {/* OFFRES ÉTUDIANTS / CAPTURES WHATSAPP */}
           <div className="mb-12">
             <h3 className="text-xl sm:text-2xl font-black text-white mb-8 leading-snug">
               <span className="text-[#38bdf8]">
                 ILS SIGNENT AVEC DES ENTREPRENEURS EUROPÉENS :
               </span>{" "}
-              Découvrez un aperçu des contrats et des opportunités
-              professionnelles décrochés par nos étudiants.
+              Découvre un aperçu des contrats et des opportunités
+              professionnelles décrochés par mes étudiants.
             </h3>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-left items-start">
@@ -408,7 +407,7 @@ export default function Home() {
 
           <div className="flex justify-center">
             <Button to="/appel-strategique" onClick={handleCtaClick}>
-              Je veux les mêmes résultats
+              Je veux apprendre ce métier
             </Button>
           </div>
         </div>
@@ -427,6 +426,7 @@ export default function Home() {
           </h2>
 
           <div className="space-y-4 text-left max-w-[620px] mx-auto mb-14">
+            {/* Étape 1 */}
             <div className="card-box p-6 flex gap-4 items-start bg-[#111521]">
               <div className="w-8 h-8 rounded-full bg-[#5a8bff] text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5">
                 1
@@ -443,54 +443,48 @@ export default function Home() {
             </div>
 
             {/* Étape 2 */}
-            <div className="card-box relative overflow-hidden group">
+            <div className="card-box relative overflow-hidden group bg-[#111521] p-6">
               <div className="text-5xl font-black text-white/5 absolute -right-2 -top-2 select-none">
                 02
               </div>
-              <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 text-[#5a8bff] flex items-center justify-center font-bold mb-4">
+              <div className="w-8 h-8 rounded-full bg-[#5a8bff] text-white font-black text-sm flex items-center justify-center mb-4">
                 2
               </div>
               <h3 className="text-lg font-bold text-white mb-2">
-                Mise en pratique & Premiers gains
+                Tu apprends, puis tu passes à l'action
               </h3>
 
-              {/* Phrase ajoutée au-dessus de 100 - 200$ */}
               <p className="text-sm sm:text-base font-bold text-[#38bdf8] mb-3 leading-snug">
-                Tu commences à gagner pendant ta formation avec ou sans contrat.
+                La théorie t'ouvre la porte. C'est la pratique qui fait de toi
+                un setter.
               </p>
 
-              {/* 100 - 200$ */}
-              <div className="inline-block px-3 py-1 rounded bg-white/5 border border-white/10 text-white font-black text-lg mb-3">
-                100 - 200$
-              </div>
-
-              {/* Texte explicatif actuel intact */}
               <p className="text-sm sm:text-base text-[#9aa3b8] leading-relaxed">
                 Dès la 2e semaine, tu appliques directement nos méthodes de
-                prospection et nos scripts sur le terrain pour décrocher tes
-                premières commissions.
+                prospection et nos scripts sur le terrain. Tu n'improvises pas :
+                tu sais quoi écrire, à qui, et pourquoi.
               </p>
             </div>
 
+            {/* Étape 3 */}
             <div className="card-box p-6 flex gap-4 items-start bg-[#111521]">
               <div className="w-8 h-8 rounded-full bg-[#5a8bff] text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5">
                 3
               </div>
               <div>
                 <h3 className="font-bold text-base sm:text-lg mb-1.5 text-white">
-                  Tu commences à gagner pendant ta formation
+                  Tu te fais la main en stage
                 </h3>
                 <p className="text-sm sm:text-base text-[#9aa3b8] leading-relaxed">
-                  Grâce aux{" "}
-                  <span className="font-bold text-white">
-                    stages d'expérimentation
-                  </span>{" "}
-                  de l'académie, tu peux générer entre 100 et 200 $ par semaine,
-                  même avant ton premier contrat.
+                  Grâce aux stages d'expérimentation de l'académie, tu te
+                  confrontes à de vraies conversations. Tu testes, tu corriges,
+                  tu progresses. Et le jour où tu postules chez un entrepreneur,
+                  tu n'arrives pas les mains vides : tu as déjà pratiqué.
                 </p>
               </div>
             </div>
 
+            {/* Étape 4 */}
             <div className="card-box p-6 flex gap-4 items-start bg-[#111521]">
               <div className="w-8 h-8 rounded-full bg-[#5a8bff] text-white font-black text-sm flex items-center justify-center shrink-0 mt-0.5">
                 4
@@ -505,9 +499,7 @@ export default function Home() {
                   jusqu'à la{" "}
                   <span className="font-bold text-white">
                     signature de ton premier contrat.
-                  </span>{" "}
-                  Certains élèves l'ont décroché 7 jours après la fin de leur
-                  formation.
+                  </span>
                 </p>
               </div>
             </div>
@@ -526,205 +518,7 @@ export default function Home() {
       </section>
 
       {/* =========================================================
-          5. MON ENGAGEMENT ENVERS TOI (GARANTIE 27 JOURS)
-         ========================================================= */}
-      <section className="py-16 sm:py-24 px-3 sm:px-6 bg-[#06070c] relative">
-        <div className="max-w-[760px] mx-auto bg-gradient-to-b from-[#062419] via-[#091224] to-[#070b14] border border-t-[#22c55e]/40 border-x-[#1a2538] border-b-[#1a2538] rounded-3xl p-5 sm:p-12 text-center shadow-[0_20px_60px_rgba(0,0,0,0.8)] relative overflow-hidden">
-          {/* Lueur verte diffuse au sommet */}
-          <div className="absolute top-0 inset-x-0 mx-auto w-96 h-36 bg-[#22c55e]/20 rounded-full blur-[80px] pointer-events-none" />
-
-          {/* Grand Badge rond vert 27 JOURS */}
-          <div className="relative z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-[#22c55e]/60 bg-[#041f13] flex flex-col items-center justify-center mx-auto mb-6 shadow-[0_0_35px_rgba(34,197,94,0.3)]">
-            <span className="text-3xl sm:text-4xl font-black text-[#22c55e] leading-none tracking-tight">
-              27
-            </span>
-            <span className="text-[10px] sm:text-xs font-black text-[#22c55e] tracking-[0.2em] uppercase mt-1">
-              JOURS
-            </span>
-          </div>
-
-          {/* Kicker pilule vert */}
-          <div className="relative z-10 inline-block px-4 py-1.5 rounded-full bg-[#0a291c] border border-[#22c55e]/40 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#22c55e] mb-6 shadow-sm">
-            MON ENGAGEMENT ENVERS TOI
-          </div>
-
-          {/* Titre H2 */}
-          <h2 className="relative z-10 text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.25] mb-6 text-white">
-            Ta première commission en 27 jours,{" "}
-            <span className="text-[#38bdf8] block sm:inline">
-              sinon tu es remboursé.
-            </span>
-          </h2>
-
-          {/* Texte Intro */}
-          <div className="relative z-10 text-left space-y-4 text-sm sm:text-base text-[#9aa3b8] leading-relaxed mb-8">
-            <p>
-              Je connais cette peur : confier de l'argent qu'on a mis du temps à
-              réunir. Chez nous, cet argent ne tombe pas du ciel. C'est parfois
-              celui d'une mère qui s'est privée, d'un grand frère qui a poussé
-              pour toi. Et peut-être que tu as déjà vécu ça : un paiement
-              envoyé, un lien de groupe reçu… puis le silence.
-            </p>
-            <p className="font-bold text-white">
-              Je ne veux pas que ce soit ton histoire avec moi.
-            </p>
-          </div>
-
-          {/* Cartes "Ta part" & "Ma part" */}
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left mb-8">
-            <div className="bg-[#0c1220]/90 border border-[#1b253b] rounded-2xl p-5 sm:p-6 shadow-md">
-              <h3 className="font-bold text-base sm:text-lg text-white mb-4">
-                Ta part
-              </h3>
-              <ul className="space-y-3 text-sm sm:text-base text-[#9aa3b8]">
-                <li className="flex items-start gap-2.5">
-                  <Check
-                    size={18}
-                    className="text-[#22c55e] shrink-0 mt-0.5"
-                    strokeWidth={2.5}
-                  />
-                  <span>Tu rejoins la High-Ticket Setting School</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check
-                    size={18}
-                    className="text-[#22c55e] shrink-0 mt-0.5"
-                    strokeWidth={2.5}
-                  />
-                  <span>Tu suis les étapes pendant 27 jours</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check
-                    size={18}
-                    className="text-[#22c55e] shrink-0 mt-0.5"
-                    strokeWidth={2.5}
-                  />
-                  <span>
-                    Tu viens aux appels, tu poses tes questions, tu passes à
-                    l'action
-                  </span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="bg-[#0c1220]/90 border border-[#1b253b] rounded-2xl p-5 sm:p-6 shadow-md">
-              <h3 className="font-bold text-base sm:text-lg text-white mb-4">
-                Ma part
-              </h3>
-              <ul className="space-y-3 text-sm sm:text-base text-[#9aa3b8]">
-                <li className="flex items-start gap-2.5">
-                  <Check
-                    size={18}
-                    className="text-[#22c55e] shrink-0 mt-0.5"
-                    strokeWidth={2.5}
-                  />
-                  <span>Je te forme et je t'accompagne chaque jour</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check
-                    size={18}
-                    className="text-[#22c55e] shrink-0 mt-0.5"
-                    strokeWidth={2.5}
-                  />
-                  <span>Je t'envoie des offres d'entrepreneurs</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check
-                    size={18}
-                    className="text-[#22c55e] shrink-0 mt-0.5"
-                    strokeWidth={2.5}
-                  />
-                  <span>
-                    Pas de commission après 27 jours ?{" "}
-                    <span className="font-bold text-white block sm:inline">
-                      Remboursement total
-                    </span>
-                  </span>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          {/* Ligne forte centrée */}
-          <p className="relative z-10 text-center font-bold text-white text-base sm:text-lg mb-8">
-            Pas la moitié. Pas un avoir. Chaque franc te revient.
-          </p>
-
-          {/* Pourquoi je prends ce risque */}
-          <div className="relative z-10 text-left space-y-3 mb-8">
-            <h3 className="font-bold text-base sm:text-lg text-white">
-              Pourquoi je prends ce risque ?
-            </h3>
-            <p className="text-sm sm:text-base text-[#9aa3b8] leading-relaxed">
-              Parce que je sais ce que c'est d'être l'étudiant fauché qui essaie
-              tout (le trading, les ebooks, le freelancing) et qui se demande si
-              un jour quelque chose va enfin marcher. Je sais ce que ça fait
-              quand on compte sur toi et que tu n'as encore rien à montrer.
-            </p>
-            <p className="text-sm sm:text-base text-[#9aa3b8] leading-relaxed">
-              Je ne veux pas m'enrichir avec l'argent de quelqu'un que je n'ai
-              pas su aider. Mon business, je veux le construire{" "}
-              <span className="font-bold text-white">
-                sur des vies qui changent, pas sur des regrets.
-              </span>
-            </p>
-          </div>
-
-          {/* Cartes "Pour toi" & "Pour moi" */}
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left mb-10">
-            <div className="bg-[#0c1220]/90 border border-[#1b253b] rounded-2xl p-5 shadow-md">
-              <h4 className="font-bold text-base sm:text-lg text-white mb-2">
-                Pour toi
-              </h4>
-              <p className="text-sm sm:text-base text-[#9aa3b8] leading-relaxed">
-                Du temps et de l'énergie, si tu choisis de les donner.
-              </p>
-            </div>
-            <div className="bg-[#0c1220]/90 border border-[#1b253b] rounded-2xl p-5 shadow-md">
-              <h4 className="font-bold text-base sm:text-lg text-white mb-2">
-                Pour moi
-              </h4>
-              <p className="text-sm sm:text-base text-[#9aa3b8] leading-relaxed">
-                Des heures d'accompagnement, tes questions, ton remboursement.
-                C'est moi qui porte le poids financier.
-              </p>
-            </div>
-          </div>
-
-          {/* La vraie question */}
-          <div className="relative z-10 text-center space-y-4 mb-8 max-w-[620px] mx-auto">
-            <p className="text-sm sm:text-base text-[#9aa3b8]">
-              La vraie question n'est donc plus « Et si j'y perds mon argent ? »
-            </p>
-            <p className="text-lg sm:text-xl font-bold text-white leading-snug">
-              C'est : « Combien me coûte une année de plus exactement comme
-              celle-ci ? »
-            </p>
-            <p className="text-sm sm:text-base text-[#9aa3b8] leading-relaxed">
-              Six mois de plus à répondre « bientôt » quand ta famille te
-              demande où tu en es. Six mois de plus à voir les autres avancer
-              pendant que tu restes au bord de la route.
-            </p>
-            <p className="text-sm sm:text-base text-[#9aa3b8] leading-relaxed">
-              Si tu appliques, tu avances vers ta première commission. Si malgré
-              ton travail ça ne marche pas, tu es remboursé et je reste avec
-              toi.{" "}
-              <span className="font-bold text-white">
-                Dans les deux cas, tu n'es plus seul face à ton problème.
-              </span>
-            </p>
-          </div>
-
-          <div className="relative z-10 flex justify-center">
-            <Button to="/appel-strategique" onClick={handleCtaClick}>
-              Je réserve mon appel sans risque
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================
-          6. SI TU RESTES IMMOBILE (Captures 1 & 2)
+          5. SI TU RESTES IMMOBILE
          ========================================================= */}
       <section className="py-16 sm:py-24 px-4 sm:px-5 bg-[#0d1018] border-t border-[#1f2536]">
         <div className="max-w-[760px] mx-auto text-center">
@@ -759,11 +553,9 @@ export default function Home() {
             </div>
 
             <p>
-              Pense à ta mère qui te demande, avec douceur, où tu en es. À cet
-              ami parti tenter sa chance ailleurs. Aux CV envoyés qui n'ont
-              jamais eu de réponse. À ce moment où quelqu'un te demande « et
-              toi, tu fais quoi maintenant ? » et où tu cherches une réponse qui
-              ne sonne pas comme une excuse.
+              Il y a une fatigue dont on parle peu. Celle d'essayer une chose,
+              puis une autre, d'y croire à chaque fois, et d'avoir l'impression
+              de toujours revenir au point de départ.
             </p>
 
             <p>
@@ -800,7 +592,7 @@ export default function Home() {
       </section>
 
       {/* =========================================================
-          7. DEUX CHEMINS DEVANT TOI (Captures 2, 3 & 4)
+          6. DEUX CHEMINS DEVANT TOI
          ========================================================= */}
       <section className="py-16 sm:py-24 px-4 sm:px-5 border-t border-[#1f2536]">
         <div className="max-w-[760px] mx-auto text-center">
@@ -833,10 +625,8 @@ export default function Home() {
                 contact, un coup de chance.
               </p>
               <p className="text-sm sm:text-base text-[#9aa3b8] leading-relaxed pt-1">
-                Un an passe. Tu es toujours au même endroit, un peu plus
-                fatigué, un peu plus silencieux quand on te demande des
-                nouvelles. Et tu regardes quelqu'un d'autre vivre ce que tu
-                espérais.
+                Et demain ressemble à aujourd'hui. Pas parce que tu n'en es pas
+                capable, mais parce que rien n'a changé autour de toi.
               </p>
             </div>
 
@@ -852,12 +642,9 @@ export default function Home() {
                 qui te gênent.
               </p>
               <p className="text-sm sm:text-base text-[#d3daea] leading-relaxed pt-1">
-                Et si tu continues, dans quelques semaines, une notification
-                t'annonce ton premier paiement.{" "}
-                <span className="font-bold text-white">
-                  Ton premier vrai gain, venu de toi seul
-                </span>
-                , qui ne passe par aucun patron, aucun diplôme, aucune faveur.
+                Et si tu continues, tu construis une vraie compétence : écouter,
+                poser les bonnes questions, créer la confiance par message. Un
+                savoir-faire que personne ne pourra te reprendre.
               </p>
             </div>
           </div>
@@ -869,8 +656,8 @@ export default function Home() {
                 tu n'as rien à payer.
               </span>{" "}
               Tu réserves un appel de 30 minutes, on t'explique tout, et c'est
-              seulement après que tu décides, tranquillement. Une demi-heure
-              pour te faire ta propre idée, ou six mois de plus à rester dans le
+              seuément après que tu décides, tranquillement. Une demi-heure pour
+              te faire ta propre idée, ou six mois de plus à rester dans le
               doute.
             </p>
           </div>
@@ -884,67 +671,7 @@ export default function Home() {
       </section>
 
       {/* =========================================================
-          8. ENCORE DES PREUVES (Captures & résultats personnels - 2 par 2 sur Mobile)
-         ========================================================= */}
-      <section className="py-16 sm:py-24 px-3 sm:px-6 bg-[#0d1018] border-t border-[#1f2536]">
-        <div className="max-w-[1100px] mx-auto text-center">
-          {/* Pill Kicker Cyan */}
-          <div className="inline-block px-4 py-1.5 rounded-full bg-[#002b36]/60 border border-[#00c6d7]/40 text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#00c6d7] mb-6 shadow-sm">
-            ENCORE DES PREUVES
-          </div>
-
-          {/* Titre et Sous-titre */}
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-3">
-            Un aperçu de{" "}
-            <span className="text-[#38bdf8]">mes résultats personnels</span>
-          </h2>
-
-          <p className="text-base sm:text-xl font-bold text-white/90 max-w-[620px] mx-auto mb-10 sm:mb-14 leading-relaxed">
-            Je suis payé :{" "}
-            <span className="text-[#38bdf8]">
-              chaque jour, chaque semaine, chaque mois.
-            </span>
-          </p>
-
-          {/* Grille : 2 colonnes sur mobile, 3 colonnes sur PC */}
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6 mb-12 items-start text-left">
-            {personalProofs.map((item, idx) => (
-              <div
-                key={item?.id || idx}
-                className="bg-[#111521] border border-[#1f2536] rounded-xl sm:rounded-none overflow-hidden p-2 sm:p-3 flex flex-col items-center justify-center shadow-xl hover:border-[#38bdf8]/40 transition-colors"
-              >
-                {item?.src ? (
-                  <img
-                    src={item.src}
-                    alt={`Preuve ${idx + 1}`}
-                    className="w-full h-auto block object-contain"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="p-4 sm:p-8 w-full min-h-[160px] sm:min-h-[220px] flex flex-col items-center justify-center text-center bg-[#111521]/60">
-                    <Banknote
-                      size={24}
-                      className="text-[#9aa3b8] mb-2 sm:mb-3 opacity-50"
-                    />
-                    <span className="text-[10px] sm:text-xs font-mono text-[#9aa3b8]/60">
-                      Preuve #{idx + 1}
-                    </span>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <div className="flex justify-center">
-            <Button to="/appel-strategique" onClick={handleCtaClick}>
-              Je réserve mon appel
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================
-          9. FAQ
+          7. FAQ
          ========================================================= */}
       <section className="py-16 sm:py-24 px-4 sm:px-5 border-t border-[#1f2536]">
         <div className="max-w-[720px] mx-auto">
@@ -968,13 +695,13 @@ export default function Home() {
       </section>
 
       {/* =========================================================
-          10. CTA FINAL
+          8. CTA FINAL
          ========================================================= */}
       <section className="py-20 sm:py-28 px-4 sm:px-5 text-center relative border-t border-[#1f2536]">
         <div className="max-w-[720px] mx-auto relative z-10 space-y-6">
           <p className="text-xl sm:text-2xl uppercase tracking-wider font-bold text-white mx-auto leading-relaxed">
-            Dans 3 à 4 mois, tu seras soit quelqu'un qui a essayé, soit someone
-            qui se demande ce qui serait arrivé.
+            Dans 3 à 4 mois, tu pourras te dire « J'ai essayé », ou te demander
+            encore ce qui serait arrivé.
           </p>
 
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#22d3ee]">

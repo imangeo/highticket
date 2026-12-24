@@ -10,16 +10,15 @@ import t12 from "../assets/t12.jpeg";
 // ==========================================
 // IMPORTS DES OFFRES ÉTUDIANTS (src/assets)
 // ==========================================
-import m1 from "../assets/m1.jpeg";
+
 import m2 from "../assets/m2.jpeg";
 import m3 from "../assets/m3.jpeg";
 import m4 from "../assets/m4.jpeg";
 import m5 from "../assets/m5.jpeg";
 import m6 from "../assets/m6.jpeg";
 import m7 from "../assets/m7.jpeg";
-import m8 from "../assets/m8.jpeg";
+
 import m9 from "../assets/m9.jpeg";
-import m10 from "../assets/m10.jpeg";
 import m11 from "../assets/m11.jpeg";
 
 export const CONTENT = {
@@ -42,13 +41,13 @@ export const CONTENT = {
     },
   },
 
-  // ========== 2. TÉMOIGNAGES (1 à 12) ==========
+  // ========== 2. TÉMOIGNAGES (Vidéos + Images archivées) ==========
   testimonials: [
     {
       id: "v1",
       type: "video-file",
-      name:"Gauthier",
-      country:"le Maroc",
+      name: "Gauthier",
+      country: "le Maroc",
       src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1791054729/v1_oiugms.mp4",
       title: "Témoignage 1",
     },
@@ -67,8 +66,7 @@ export const CONTENT = {
       country: "le Congo",
       src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1791054732/v3_n32t6f.mp4",
       title: "Témoignage 3",
-    }, 
-    
+    },
     {
       id: "v4",
       type: "video-file",
@@ -103,47 +101,47 @@ export const CONTENT = {
       id: "v8",
       type: "video-file",
       name: "Guy",
-      country: " le Togo",
+      country: "le Togo",
       src: "https://res.cloudinary.com/dnn2ptbgd/video/upload/v1791054739/v5_stru8d.mp4",
       title: "Témoignage 8",
     },
-    // Témoignages images 8 à 12
-    { id: "t8", type: "image", src: t8, title: "Témoignage 8" },
-    { id: "t9", type: "image", src: t9, title: "Témoignage 9" },
-    { id: "t10", type: "image", src: t10, title: "Témoignage 10" },
-    { id: "t11", type: "image", src: t11, title: "Témoignage 11" },
-    { id: "t12", type: "image", src: t12, title: "Témoignage 12" },
+    // Témoignages images 8 à 12 (conservés en réserve)
+    // { id: "t8", type: "image", src: t8, title: "Témoignage 8" },
+    // { id: "t9", type: "image", src: t9, title: "Témoignage 9" },
+    // { id: "t10", type: "image", src: t10, title: "Témoignage 10" },
+    // { id: "t11", type: "image", src: t11, title: "Témoignage 11" },
+    // { id: "t12", type: "image", src: t12, title: "Témoignage 12" },
   ],
 
-  // ========== 3. OFFRES VALIDÉES PAR MES ÉTUDIANTS (8+ MISSIONS) ==========
+  // ========== 3. OFFRES VALIDÉES PAR MES ÉTUDIANTS ==========
   studentOffers: [
-    { id: "m1", type: "image", src: m1 },
+    // { id: "m1", type: "image", src: m1 },
     { id: "m2", type: "image", src: m2 },
     { id: "m3", type: "image", src: m3 },
     { id: "m4", type: "image", src: m4 },
     { id: "m5", type: "image", src: m5 },
     { id: "m6", type: "image", src: m6 },
     { id: "m7", type: "image", src: m7 },
-    { id: "m8", type: "image", src: m8 },
+    // { id: "m8", type: "image", src: m8 },
     { id: "m9", type: "image", src: m9 },
-    { id: "m10", type: "image", src: m10 },
+    // { id: "m10", type: "image", src: m10 },
     { id: "m11", type: "image", src: m11 },
   ],
 
   // ========== 4. PREUVES PERSONNELLES (10 CARDS) ==========
-  // (Images placées dans public/proofs/)
-  personalProofs: [
-    { id: "p1", src: "/proofs/p1.jpeg" },
-    { id: "p2", src: "/proofs/p2.jpeg" },
-    { id: "p3", src: "/proofs/p3.jpeg" },
-    { id: "p4", src: "/proofs/p4.jpeg" },
-    { id: "p5", src: "/proofs/p5.jpeg" },
-    { id: "p6", src: "/proofs/p6.jpg" },
-    { id: "p7", src: "/proofs/p7.jpg" },
-    { id: "p8", src: "/proofs/p8.jpeg" },
-    { id: "p9", src: "/proofs/p9.jpeg" },
-    { id: "p10", src: "/proofs/p10.jpeg" },
-  ],
+  // (Images placées dans public/proofs/ - conservées en réserve)
+  // personalProofs: [
+  //   { id: "p1", src: "/proofs/p1.jpeg" },
+  //   { id: "p2", src: "/proofs/p2.jpeg" },
+  //   { id: "p3", src: "/proofs/p3.jpeg" },
+  //   { id: "p4", src: "/proofs/p4.jpeg" },
+  //   { id: "p5", src: "/proofs/p5.jpeg" },
+  //   { id: "p6", src: "/proofs/p6.jpg" },
+  //   { id: "p7", src: "/proofs/p7.jpg" },
+  //   { id: "p8", src: "/proofs/p8.jpeg" },
+  //   { id: "p9", src: "/proofs/p9.jpeg" },
+  //   { id: "p10", src: "/proofs/p10.jpeg" },
+  // ],
 
   // ========== 5. FAQ ==========
   faq: [
@@ -170,7 +168,7 @@ export const CONTENT = {
     {
       question: "Combien puis-je gagner ?",
       answer:
-        "Ça dépend de ton implication. Certains de mes élèves dépassent 2 000 $ de commissions par mois. Je ne te promets pas de chiffre magique : je te donne une méthode et des opportunités réelles, dont des stages à 100–200 $ par semaine pour commencer.",
+        "Ici, on ne te promet pas de revenu magique. Un setter est souvent payé à la commission : ses revenus dépendent de son implication, de son niveau et de l'offre de l'entrepreneur. Ce que je te donne, c'est une méthode, de la pratique et des opportunités réelles.",
     },
     {
       question: "Avec quels entrepreneurs vais-je travailler ?",
@@ -180,7 +178,7 @@ export const CONTENT = {
     {
       question: "Et si ça ne marche pas pour moi ?",
       answer:
-        "Si tu suis les étapes pendant 27 jours et que tu n'as pas touché ta première commission, tu es remboursé en totalité. Et je reste avec toi.",
+        "Tu n'es pas lâché dans la nature. On regarde ensemble ce qui bloque, on corrige, et je reste avec toi. Et avant que tu paies quoi que ce soit, toutes les conditions te sont expliquées clairement pendant l'appel.",
     },
   ],
 };
