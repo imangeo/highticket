@@ -16,7 +16,7 @@ import m3 from "../assets/m3.jpeg";
 import m4 from "../assets/m4.jpeg";
 import m5 from "../assets/m5.jpeg";
 import m6 from "../assets/m6.jpeg";
-import m7 from "../assets/m7.jpeg";
+
 
 import m9 from "../assets/m9.jpeg";
 import m11 from "../assets/m11.jpeg";

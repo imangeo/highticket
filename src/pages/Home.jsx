@@ -248,34 +248,10 @@ export default function Home() {
           </div>
 
           {/* RENDU AVEC BORDURE BLEUE */}
-          <div className="max-w-[640px] mx-auto text-left space-y-5 text-sm sm:text-base text-[#9aa3b8] leading-relaxed">
-            <div className="border-l-2 border-[#2563eb] pl-4 sm:pl-5 py-0.5">
-              <p>
-                Imagine ce moment : une personne t'écrit, et tu sais exactement
-                quoi lui répondre. Tu poses la bonne question, elle te fait
-                confiance, le rendez-vous est pris. Et tu te dis :{" "}
-                <span className="text-white font-bold">
-                  « Ça, c'est moi qui l'ai fait. »
-                </span>
-              </p>
-            </div>
 
-            <p>
-              Ce moment n'est pas réservé aux autres. Moi aussi, je suis parti
-              de très bas, sans argent et sans réponses. C'est en découvrant le
-              Setting que mes premières commissions sont arrivées. Aujourd'hui,
-              je travaille avec plusieurs entrepreneurs grâce à cette seule
-              compétence.
-            </p>
 
-            <p>
-              <span className="text-white font-bold">
-                Ce qu'on te demande :
-              </span>{" "}
-              suivre les étapes, poser tes questions, venir aux appels. Le
-              reste, on le construit ensemble.
-            </p>
-          </div>
+          
+        
         </div>
       </section>
 
