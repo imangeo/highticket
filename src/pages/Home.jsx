@@ -480,16 +480,6 @@ export default function Home() {
               </div>
             </div>
           </div>
-
-          <h3 className="font-bold text-base sm:text-lg mb-4 text-white">
-            Voici un aperçu des offres que tu recevras
-          </h3>
-          <div className="card-box overflow-hidden w-full max-w-[320px] min-[400px]:max-w-[360px] sm:max-w-[420px] mx-auto shadow-2xl rounded-2xl">
-            <SmartVideoPlayer
-              src="https://res.cloudinary.com/dnn2ptbgd/video/upload/v1791054625/offre_cowai0.mp4"
-              title="Les offres"
-            />
-          </div>
         </div>
       </section>
 
