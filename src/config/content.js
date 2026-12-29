@@ -121,7 +121,7 @@ export const CONTENT = {
     { id: "m4", type: "image", src: m4 },
     { id: "m5", type: "image", src: m5 },
     { id: "m6", type: "image", src: m6 },
-    { id: "m7", type: "image", src: m7 },
+    // { id: "m7", type: "image", src: m7 },
     // { id: "m8", type: "image", src: m8 },
     { id: "m9", type: "image", src: m9 },
     // { id: "m10", type: "image", src: m10 },
